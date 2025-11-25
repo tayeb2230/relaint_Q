@@ -1,0 +1,166 @@
+{% load i18n %}
+<style>
+  .htmx-indicator { opacity: 0; transition: opacity 200ms ease-in; }
+  .htmx-request .htmx-indicator { opacity: 1; }
+  .htmx-request.htmx-indicator { opacity: 1; }
+  .loading-spinner { opacity: 0; transition: opacity 200ms; }
+  .is-loading .loading-spinner { opacity: 1; }
+</style>
+<form id="project-form"
+      class="space-y-4"
+      x-data="{ submitting: false }"
+      @submit.prevent="
+        submitting = true;
+        console.log('Form submitting...');
+        const formData = new FormData($el);
+        fetch('{{ action }}', {
+          method: 'POST',
+          body: formData,
+          headers: {
+            'X-CSRFToken': formData.get('csrfmiddlewaretoken'),
+            'X-Requested-With': 'XMLHttpRequest'
+          }
+        })
+        .then(response => {
+          console.log('Response status:', response.status);
+          if (response.ok) {
+            // Success! Close modal if exists and reload
+            const modalCloseEvent = new CustomEvent('modal-close', {detail: 'project-modal'});
+            window.dispatchEvent(modalCloseEvent);
+            // Check if we're in a modal or standalone page
+            const isModal = document.getElementById('project-modal-content');
+            if (isModal) {
+              setTimeout(() => window.location.reload(), 300);
+            } else {
+              // Standalone page - redirect after successful save
+              return response.json().then(data => {
+                if (data.project_id) {
+                  window.location.href = '/projects/' + data.project_id + '/';
+                } else {
+                  window.location.reload();
+                }
+              });
+            }
+            return;
+          }
+          // Try to parse error as JSON
+          return response.text().then(text => {
+            submitting = false;
+            try {
+              const data = JSON.parse(text);
+              let errorMsg = data.message || 'Error saving project';
+              if (data.errors) {
+                errorMsg += ':\\n';
+                for (const [field, errors] of Object.entries(data.errors)) {
+                  errorMsg += field + ': ' + errors.join(', ') + '\\n';
+                }
+              }
+              alert(errorMsg);
+            } catch (e) {
+              alert('Error saving project. Please check the form and try again.');
+            }
+          });
+        })
+        .catch(error => {
+          console.error('Error:', error);
+          alert('Error saving project. Please try again.');
+          submitting = false;
+        })
+      ">
+  {% csrf_token %}
+  <div class="grid gap-4 sm:grid-cols-2">
+    <div class="flex flex-col gap-1">
+      <label for="name" class="label">{% trans "Project name" %}</label>
+      <input id="name" name="name" type="text" class="input {% if form.name.errors %}input-invalid{% endif %}" value="{{ form.name.value|default:'' }}">
+      {% if form.name.errors %}
+        <ul class="text-xs text-rose-600 dark:text-rose-400">
+          {% for error in form.name.errors %}
+            <li>{{ error }}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    </div>
+    <div class="flex flex-col gap-1">
+      <label for="code" class="label">
+        {% trans "Code" %}
+        <span class="text-xs text-slate-500 dark:text-slate-400 font-normal">{% trans "(optional)" %}</span>
+      </label>
+      <input id="code" name="code" type="text" class="input {% if form.code.errors %}input-invalid{% endif %}" value="{{ form.code.value|default:'' }}" placeholder="{% trans 'Auto-generated if empty' %}">
+      <p class="text-xs text-slate-500 dark:text-slate-400">{% trans "Leave empty to auto-generate from project name" %}</p>
+      {% if form.code.errors %}
+        <ul class="text-xs text-rose-600 dark:text-rose-400">
+          {% for error in form.code.errors %}
+            <li>{{ error }}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    </div>
+    <div class="flex flex-col gap-1">
+      <label for="client_name" class="label">{% trans "Client" %}</label>
+      <input id="client_name" name="client_name" type="text" class="input {% if form.client_name.errors %}input-invalid{% endif %}" value="{{ form.client_name.value|default:'' }}" required>
+      {% if form.client_name.errors %}
+        <ul class="text-xs text-rose-600 dark:text-rose-400">
+          {% for error in form.client_name.errors %}
+            <li>{{ error }}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    </div>
+    <div class="flex flex-col gap-1">
+      <label for="sector" class="label">{% trans "Sector" %}</label>
+      <select id="sector" name="sector" class="input" required>
+        {% for value,label in form.fields.sector.choices %}
+          <option value="{{ value }}" {% if form.sector.value == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="flex flex-col gap-1">
+      <label for="site_location" class="label">{% trans "Site location" %}</label>
+      <input id="site_location" name="site_location" type="text" class="input {% if form.site_location.errors %}input-invalid{% endif %}" value="{{ form.site_location.value|default:'' }}">
+      {% if form.site_location.errors %}
+        <ul class="text-xs text-rose-600 dark:text-rose-400">
+          {% for error in form.site_location.errors %}
+            <li>{{ error }}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    </div>
+    <div class="flex flex-col gap-1">
+      <label for="currency" class="label">{% trans "Currency" %}</label>
+      <input id="currency" name="currency" type="text" class="input {% if form.currency.errors %}input-invalid{% endif %}" value="{{ form.currency.value|default:'AED' }}">
+      {% if form.currency.errors %}
+        <ul class="text-xs text-rose-600 dark:text-rose-400">
+          {% for error in form.currency.errors %}
+            <li>{{ error }}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    </div>
+  </div>
+  <div class="flex flex-col gap-1">
+    <label for="notes" class="label">{% trans "Notes" %}</label>
+    <textarea id="notes" name="notes" rows="3" class="input">{{ form.notes.value|default:'' }}</textarea>
+  </div>
+  <div class="flex flex-col gap-1">
+    <label for="team_members" class="label">{% trans "Team Members" %}</label>
+    <textarea id="team_members" name="team_members" rows="4" class="input" placeholder="{% trans 'One team member per line. Format: Name|Role|Initials' %}">{{ form.team_members.value|default:'' }}</textarea>
+    <p class="text-xs text-slate-500 dark:text-slate-400">{% trans "Format: Name|Role|Initials (one per line). Example: Amira Hassan|Estimator|AH" %}</p>
+    {% if form.team_members.errors %}
+      <ul class="text-xs text-rose-600 dark:text-rose-400">
+        {% for error in form.team_members.errors %}
+          <li>{{ error }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  </div>
+  <div class="flex justify-end gap-2">
+    <a href="{% if form.instance.pk %}{% url 'ui:project-detail' form.instance.pk %}{% else %}{% url 'ui:projects-list' %}{% endif %}" class="btn-ghost">{% trans "Cancel" %}</a>
+    <button type="submit" class="btn-primary" :disabled="submitting">
+      <svg x-show="submitting" class="animate-spin h-4 w-4 mr-2 inline-block" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+      </svg>
+      <span x-text="submitting ? '{% trans "Saving..." %}' : '{% trans "Save project" %}'"></span>
+    </button>
+  </div>
+</form>

@@ -1,0 +1,18 @@
+{% load i18n %}
+{% with variant=variant|default:"primary" size=size|default:"md" tag=tag|default:"button" type=type|default:"button" icon=icon|default:None href=href|default:"#" %}
+{% if tag == "a" %}
+  <a href="{{ href }}" class="btn btn-{{ variant }} {% if size != 'md' %}btn-{{ size }}{% endif %} {{ classes }}" {% if disabled %}aria-disabled="true" tabindex="-1"{% endif %}>
+    {% if icon %}
+      <i data-lucide="{{ icon }}" class="h-4 w-4"></i>
+    {% endif %}
+    {{ label }}
+  </a>
+{% else %}
+  <button type="{{ type }}" class="btn btn-{{ variant }} {% if size != 'md' %}btn-{{ size }}{% endif %} {{ classes }}" {% if disabled %}disabled aria-disabled="true"{% endif %}>
+    {% if icon %}
+      <i data-lucide="{{ icon }}" class="h-4 w-4"></i>
+    {% endif %}
+    {{ label }}
+  </button>
+{% endif %}
+{% endwith %}

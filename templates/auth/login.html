@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% load i18n static %}
+
+{% block title %}{% trans "Sign in" %}{% endblock %}
+
+{% block layout %}
+<div class="flex min-h-screen items-center justify-center bg-gradient-to-br from-slate-50 via-white to-slate-100 px-4 py-12 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
+  <div class="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-8 shadow-2xl dark:border-slate-800 dark:bg-slate-900">
+    <div class="mb-8 text-center">
+      <img src="{% static 'img/logo.png' %}" alt="Reliant Steel" class="mx-auto h-16 w-auto mb-4">
+      <h1 class="text-2xl font-semibold text-slate-900 dark:text-white">{% trans "Welcome back" %}</h1>
+      <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">{% trans "Sign in to continue managing your steel quotations." %}</p>
+    </div>
+    {% if error %}
+    <div class="mb-4 rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800 dark:border-rose-500/20 dark:bg-rose-500/10 dark:text-rose-300">
+      {{ error }}
+    </div>
+    {% endif %}
+    <form method="post" class="space-y-5">{% csrf_token %}
+      {% include "_components/form_field.html" with id="username" name="username" label=_("Email or username") input_type="text" placeholder=_("you@example.com") value=username|default:"" %}
+      {% include "_components/form_field.html" with id="password" name="password" label=_("Password") input_type="password" %}
+      <div class="flex items-center justify-between text-sm">
+        <label class="inline-flex items-center gap-2 text-slate-600 dark:text-slate-300">
+          <input type="checkbox" name="remember" class="rounded border-slate-300 text-brand-primary focus:ring-brand-primary dark:border-slate-600 dark:bg-slate-900">
+          {% trans "Remember me" %}
+        </label>
+        <a href="{% url 'ui:password-reset' %}" class="font-medium text-brand-primary hover:text-blue-600 dark:text-sky-400">{% trans "Forgot password?" %}</a>
+      </div>
+      {% include "_components/button.html" with type="submit" label=_("Sign in") variant="primary" classes="w-full justify-center" %}
+    </form>
+    <p class="mt-6 text-center text-sm text-slate-500 dark:text-slate-400">
+      {% blocktrans %}New here? <a href="{{ register_url }}" class="font-semibold text-brand-primary hover:text-blue-600 dark:text-sky-400">Create an account</a>.{% endblocktrans %}
+    </p>
+  </div>
+</div>
+{% endblock %}

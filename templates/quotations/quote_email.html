@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quotation</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        
+        .header h1 {
+            margin: 0 0 10px 0;
+            color: #000;
+            font-size: 24px;
+        }
+        
+        .project-info {
+            background: #fff;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .project-info table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .project-info td {
+            padding: 8px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .project-info td:first-child {
+            font-weight: bold;
+            width: 40%;
+        }
+        
+        .message {
+            margin: 20px 0;
+            padding: 15px;
+            background: #f8f9fa;
+            border-left: 4px solid #007bff;
+            border-radius: 3px;
+        }
+        
+        .total {
+            font-size: 20px;
+            font-weight: bold;
+            color: #000;
+            margin: 20px 0;
+            padding: 15px;
+            background: #e9ecef;
+            border-radius: 5px;
+            text-align: center;
+        }
+        
+        .footer {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #ddd;
+            font-size: 12px;
+            color: #666;
+        }
+        
+        .button {
+            display: inline-block;
+            padding: 12px 24px;
+            background: #007bff;
+            color: white !important;
+            text-decoration: none;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>{{ company_name }}</h1>
+        <p style="margin: 0; color: #666;">Professional Steel Fabrication</p>
+    </div>
+    
+    <p>Dear Valued Client,</p>
+    
+    <p>We are pleased to submit our quotation for the following project:</p>
+    
+    <div class="project-info">
+        <table>
+            <tr>
+                <td>Project Name</td>
+                <td>{{ project.name }}</td>
+            </tr>
+            <tr>
+                <td>Project Code</td>
+                <td>{{ project.code }}</td>
+            </tr>
+            <tr>
+                <td>Client</td>
+                <td>{{ project.client.name }}</td>
+            </tr>
+            <tr>
+                <td>Validity</td>
+                <td>30 days</td>
+            </tr>
+        </table>
+    </div>
+    
+    <div class="total">
+        TOTAL: {{ estimate.breakdown_json.grand_total|floatformat:2 }} AED
+        <div style="font-size: 12px; font-weight: normal; margin-top: 5px; color: #666;">
+            (Including 5% VAT)
+        </div>
+    </div>
+    
+    {% if message %}
+    <div class="message">
+        {{ message|safe }}
+    </div>
+    {% endif %}
+    
+    <p>Please find the detailed quotation attached as a PDF document.</p>
+    
+    <p><strong>Key Points:</strong></p>
+    <ul>
+        <li>All prices are in UAE Dirhams (AED)</li>
+        <li>Quotation valid for 30 days from date of issue</li>
+        <li>Scope as per approved drawings and specifications</li>
+        <li>Delivery timeline as per project schedule</li>
+    </ul>
+    
+    <p>Should you have any questions or require clarification, please don't hesitate to contact us.</p>
+    
+    <p>We look forward to your favorable response.</p>
+    
+    <div class="footer">
+        <p>
+            <strong>{{ company_name }}</strong><br>
+            Email: {{ settings.DEFAULT_FROM_EMAIL }}<br>
+            <br>
+            <em>This is an automated email. Please do not reply directly to this message.</em>
+        </p>
+    </div>
+</body>
+</html>
+
+

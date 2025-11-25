@@ -1,0 +1,121 @@
+{% extends "_layouts/app.html" %}
+{% load i18n ui %}
+
+{% block title %}{{ project.name }}{% endblock %}
+
+{% block breadcrumbs %}
+  {% include "_components/breadcrumbs.html" with crumbs=breadcrumbs_items %}
+{% endblock %}
+
+{% block toolbar %}
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-semibold text-slate-900 dark:text-slate-100">{{ project.name }}</h1>
+      <p class="text-sm text-slate-500 dark:text-slate-400">{{ project.code }} • {{ project.client }}</p>
+    </div>
+    <div class="flex items-center gap-2">
+      <a href="{{ edit_url }}" class="btn btn-secondary inline-flex items-center gap-2">
+        <i data-lucide="pencil" class="h-4 w-4"></i>
+        {% trans "Edit" %}
+      </a>
+      <a href="{{ generate_quote_url }}" class="btn btn-primary inline-flex items-center gap-2">
+        <i data-lucide="file-text" class="h-4 w-4"></i>
+        {% trans "Generate quote" %}
+      </a>
+    </div>
+  </div>
+{% endblock %}
+
+{% block content %}
+  <section class="grid gap-4 lg:grid-cols-3">
+    <div class="card lg:col-span-2">
+      <h2 class="text-base font-semibold text-slate-900 dark:text-slate-100">{% trans "Overview" %}</h2>
+      <dl class="mt-4 grid gap-4 sm:grid-cols-2">
+        <div>
+          <dt class="text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400">{% trans "Client" %}</dt>
+          <dd class="mt-1 text-sm font-medium text-slate-900 dark:text-slate-100">{{ project.client }}</dd>
+        </div>
+        <div>
+          <dt class="text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400">{% trans "Status" %}</dt>
+          <dd class="mt-1 text-sm">
+            {% include "_components/badge.html" with label=project.get_status_display variant=project.status_badge %}
+          </dd>
+        </div>
+        <div>
+          <dt class="text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400">{% trans "Sector" %}</dt>
+          <dd class="mt-1 text-sm text-slate-700 dark:text-slate-200">{{ project.get_sector_display }}</dd>
+        </div>
+        <div>
+          <dt class="text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400">{% trans "Last updated" %}</dt>
+          <dd class="mt-1 text-sm text-slate-700 dark:text-slate-200">{{ project.updated_at|date:"M j, Y" }}</dd>
+        </div>
+      </dl>
+    </div>
+    <div class="card space-y-4">
+      <h2 class="text-base font-semibold text-slate-900 dark:text-slate-100">{% trans "Team" %}</h2>
+      <ul class="space-y-3">
+        {% for member in team %}
+          <li class="flex items-center gap-3">
+            {% include "_components/avatar.html" with image=member.avatar initials=member.initials %}
+            <div>
+              <p class="text-sm font-medium text-slate-900 dark:text-slate-100">{{ member.name }}</p>
+              <p class="text-xs text-slate-500 dark:text-slate-400">{{ member.role }}</p>
+            </div>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </section>
+
+  <section class="card" data-loading-indicator>
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="text-base font-semibold text-slate-900 dark:text-slate-100">{% trans "RFQ Documents" %}</h2>
+    </div>
+    
+    <div class="grid gap-6 md:grid-cols-2">
+      <div>
+        <h3 class="text-sm font-medium text-slate-700 dark:text-slate-300 mb-3">{% trans "Upload Files" %}</h3>
+        {% include "projects/_rfq_upload.html" %}
+      </div>
+      
+      <div>
+        <h3 class="text-sm font-medium text-slate-700 dark:text-slate-300 mb-3">{% trans "Uploaded Documents" %}</h3>
+        <div id="rfq-list-container" 
+             hx-get="{% url 'ui:rfq-list' project.pk %}" 
+             hx-trigger="load, reload from:body"
+             hx-swap="innerHTML">
+          {% include "_components/loading_skeleton.html" with rows=2 %}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" data-loading-indicator>
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="text-base font-semibold text-slate-900 dark:text-slate-100">{% trans "AI Estimation" %}</h2>
+    </div>
+    <div id="estimation-section" 
+         hx-get="{% url 'ui:project-estimation' project.pk %}" 
+         hx-trigger="load, reload from:body"
+         hx-swap="innerHTML">
+      {% include "_components/loading_skeleton.html" with rows=3 %}
+    </div>
+  </section>
+
+  <section class="card" data-loading-indicator>
+    <div class="flex items-center justify-between">
+      <h2 class="text-base font-semibold text-slate-900 dark:text-slate-100">{% trans "Bill of quantities" %}</h2>
+      <div class="flex items-center gap-2">
+        <input type="search"
+               class="input w-56"
+               placeholder="{% trans 'Search BOQ items' %}"
+               hx-get="{% url 'ui:project-boq' project.pk %}"
+               hx-target="#boq-table"
+               hx-trigger="keyup changed delay:400ms">
+      </div>
+    </div>
+    <div class="mt-4" id="boq-table" hx-get="{% url 'ui:project-boq' project.pk %}" hx-trigger="load" hx-target="#boq-table" hx-swap="outerHTML">
+      {% include "_components/loading_skeleton.html" with rows=4 %}
+    </div>
+  </section>
+{% endblock %}

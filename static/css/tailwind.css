@@ -1,0 +1,91 @@
+@import "tailwindcss/base";
+@import "tailwindcss/components";
+@import "tailwindcss/utilities";
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+  .dark {
+    color-scheme: dark;
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased;
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-transparent px-4 py-2 text-sm font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2;
+  }
+  .btn-primary {
+    @apply btn bg-brand-primary text-brand-primary-foreground hover:bg-blue-600 focus-visible:outline-blue-600;
+  }
+  .btn-secondary {
+    @apply btn bg-brand-secondary text-brand-secondary-foreground hover:bg-sky-500 focus-visible:outline-sky-500;
+  }
+  .btn-ghost {
+    @apply btn bg-transparent text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800 focus-visible:outline-slate-400;
+  }
+  .btn-sm {
+    @apply px-3 py-1 text-xs;
+  }
+  .btn-lg {
+    @apply px-5 py-3 text-base;
+  }
+  .card {
+    @apply rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900;
+  }
+  .badge {
+    @apply inline-flex items-center rounded-full border border-transparent px-2.5 py-0.5 text-xs font-semibold;
+  }
+  .badge-info {
+    @apply badge bg-blue-100 text-blue-700 dark:bg-blue-500/10 dark:text-blue-300;
+  }
+  .badge-success {
+    @apply badge bg-emerald-100 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300;
+  }
+  .badge-warning {
+    @apply badge bg-amber-100 text-amber-700 dark:bg-amber-500/10 dark:text-amber-300;
+  }
+  .input {
+    @apply block w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm transition placeholder:text-slate-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/40 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:focus:border-sky-500 dark:focus:ring-sky-500/40;
+  }
+  .input-invalid {
+    @apply border-rose-500 focus:border-rose-500 focus:ring-rose-500/40;
+  }
+  .label {
+    @apply mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200;
+  }
+  .table {
+    @apply min-w-full table-fixed divide-y divide-slate-200 dark:divide-slate-800;
+  }
+  .table thead th {
+    @apply bg-slate-100 px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-600 sticky top-0 z-10 dark:bg-slate-900/70 dark:text-slate-300;
+  }
+  .table tbody tr:nth-child(even) {
+    @apply bg-slate-50/60 dark:bg-slate-900/40;
+  }
+  .table td {
+    @apply whitespace-nowrap px-4 py-3 text-sm text-slate-700 dark:text-slate-200;
+  }
+  .skeleton {
+    @apply animate-pulse rounded-md bg-slate-200 dark:bg-slate-700;
+  }
+}
+
+@layer utilities {
+  .scrollbar-thin {
+    scrollbar-width: thin;
+  }
+  .scrollbar-thin::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  .scrollbar-thin::-webkit-scrollbar-thumb {
+    @apply rounded-full bg-slate-300 dark:bg-slate-700;
+  }
+}

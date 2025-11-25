@@ -1,0 +1,30 @@
+{% extends "_layouts/app.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Edit Project" %}: {{ project.name }}{% endblock %}
+
+{% block breadcrumbs %}
+  {% include "_components/breadcrumbs.html" with crumbs=breadcrumbs_items %}
+{% endblock %}
+
+{% block toolbar %}
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-semibold text-slate-900 dark:text-slate-100">{% trans "Edit Project" %}</h1>
+      <p class="text-sm text-slate-500 dark:text-slate-400">{{ project.name }} • {{ project.code }}</p>
+    </div>
+    <div class="flex items-center gap-2">
+      <a href="{% url 'ui:project-detail' project.pk %}" class="btn btn-ghost inline-flex items-center gap-2">
+        <i data-lucide="arrow-left" class="h-4 w-4"></i>
+        {% trans "Back" %}
+      </a>
+    </div>
+  </div>
+{% endblock %}
+
+{% block content %}
+  <div class="card">
+    {% include "projects/form.html" %}
+  </div>
+{% endblock %}
+

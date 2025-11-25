@@ -1,0 +1,177 @@
+{% extends "_layouts/app.html" %}
+{% load i18n %}
+{% load humanize %}
+
+{% block title %}{{ quote.reference }}{% endblock %}
+
+{% block breadcrumbs %}
+  {% include "_components/breadcrumbs.html" with crumbs=breadcrumbs_items %}
+{% endblock %}
+
+{% block toolbar %}
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-semibold text-slate-900 dark:text-slate-100">{{ quote.reference }}</h1>
+      <p class="text-sm text-slate-500 dark:text-slate-400">{{ quote.project }} • {{ quote.client }}</p>
+    </div>
+    <div class="flex items-center gap-2">
+      <button 
+        type="button" 
+        class="btn btn-secondary inline-flex items-center gap-2" 
+        {% if not quote.can_generate and not pdf_url %}disabled{% endif %}
+        x-data="{pdfUrl: '{{ pdf_url|default:'' }}' || null, pdfDownloadUrl: '{{ pdf_download_url|default:'' }}' || null}"
+        @click="
+          if(pdfDownloadUrl) {
+            // Download PDF if already generated (preferred method)
+            window.location.href = pdfDownloadUrl + '?download=true';
+            return;
+          }
+          if(pdfUrl) {
+            // Fallback to media URL with download
+            window.location.href = pdfUrl + '?download=true';
+            return;
+          }
+          if(!$el.disabled) {
+            $el.disabled = true;
+            const originalHTML = $el.innerHTML;
+            $el.innerHTML = '<svg class=\'w-4 h-4 animate-spin\' fill=\'none\' stroke=\'currentColor\' viewBox=\'0 0 24 24\'><circle class=\'opacity-25\' cx=\'12\' cy=\'12\' r=\'10\' stroke=\'currentColor\' stroke-width=\'4\'></circle><path class=\'opacity-75\' fill=\'currentColor\' d=\'M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z\'></path></svg><span>{% trans "Generating..." %}</span>';
+            
+            function getCookie(name) {
+              let cookieValue = null;
+              if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                  const cookie = cookies[i].trim();
+                  if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                  }
+                }
+              }
+              return cookieValue;
+            }
+            
+            const csrftoken = getCookie('csrftoken') || document.querySelector('[name=csrfmiddlewaretoken]')?.value || '';
+            
+            fetch('{% url "ui:quote-generate-pdf" quote.pk %}', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': csrftoken,
+              },
+              credentials: 'same-origin',
+              body: JSON.stringify({language: 'en'})
+            })
+            .then(r => r.json())
+            .then(data => {
+              if(data.success && data.is_pdf) {
+                if(data.pdf_url) {
+                  // Store PDF URL for download button
+                  $data.pdfUrl = data.pdf_url;
+                  
+                  // Open PDF in new tab for viewing
+                  window.open(data.pdf_url, '_blank');
+                  
+                  // Button will automatically update via x-show directives
+                  // No need to manually change innerHTML
+                } else {
+                  alert('{% trans "PDF generated successfully!" %}\n' + (data.pdf_filename || ''));
+                }
+              } else {
+                // PDF generation failed - show error with installation instructions
+                let errorMsg = data.error || '{% trans "PDF generation failed" %}';
+                if(data.fallback_file) {
+                  errorMsg += '\n\n{% trans "A text file was generated instead. To generate PDFs, please install the required system libraries." %}';
+                }
+                alert('{% trans "Error generating PDF" %}:\n\n' + errorMsg);
+                $el.innerHTML = originalHTML;
+              }
+              $el.disabled = false;
+              if (typeof lucide !== 'undefined') {
+                lucide.createIcons();
+              }
+            })
+            .catch(err => {
+              console.error(err);
+              alert('{% trans "Error generating PDF" %}: ' + (err.message || ''));
+              $el.disabled = false;
+              $el.innerHTML = originalHTML;
+              if (typeof lucide !== 'undefined') {
+                lucide.createIcons();
+              }
+            });
+          }
+        ">
+        <i data-lucide="file-text" class="h-4 w-4"></i>
+        <span x-show="!pdfUrl">{% trans "Generate PDF" %}</span>
+        <span x-show="pdfUrl">{% trans "Download PDF" %}</span>
+      </button>
+      <a href="{% url 'ui:quotes-edit' quote.pk %}" class="btn btn-secondary inline-flex items-center gap-2">
+        <i data-lucide="pencil" class="h-4 w-4"></i>
+        {% trans "Edit quote" %}
+      </a>
+    </div>
+  </div>
+{% endblock %}
+
+{% block content %}
+  <section class="grid gap-4 lg:grid-cols-3">
+    <div class="card lg:col-span-2">
+      <h2 class="text-base font-semibold text-slate-900 dark:text-slate-100">{% trans "Summary" %}</h2>
+      <dl class="mt-4 grid gap-4 sm:grid-cols-2">
+        <div>
+          <dt class="text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400">{% trans "Status" %}</dt>
+          <dd class="mt-1 text-sm">
+            {% include "_components/badge.html" with label=quote.get_status_display variant=quote.status_badge %}
+          </dd>
+        </div>
+        <div>
+          <dt class="text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400">{% trans "Total" %}</dt>
+          <dd class="mt-1 text-sm font-semibold text-slate-900 dark:text-slate-100">{{ quote.total|floatformat:2|intcomma }} AED</dd>
+        </div>
+        <div>
+          <dt class="text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400">{% trans "Prepared by" %}</dt>
+          <dd class="mt-1 text-sm text-slate-700 dark:text-slate-200">{{ quote.prepared_by }}</dd>
+        </div>
+        <div>
+          <dt class="text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400">{% trans "Valid until" %}</dt>
+          <dd class="mt-1 text-sm text-slate-700 dark:text-slate-200">{{ quote.valid_until|date:"M j, Y" }}</dd>
+        </div>
+      </dl>
+    </div>
+    <div class="card space-y-3">
+      <h2 class="text-base font-semibold text-slate-900 dark:text-slate-100">{% trans "Actions" %}</h2>
+      <button type="button" class="btn btn-ghost w-full justify-start" hx-post="{{ quote.remind_url }}" hx-trigger="click">
+        <i data-lucide="send" class="h-4 w-4"></i>
+        {% trans "Send reminder" %}
+      </button>
+      <button type="button" class="btn btn-ghost w-full justify-start" @click="$dispatch('confirm-open', 'delete-quote')">
+        <i data-lucide="trash" class="h-4 w-4"></i>
+        {% trans "Delete quote" %}
+      </button>
+    </div>
+  </section>
+
+  <section class="card" data-loading-indicator>
+    <div class="flex items-center justify-between">
+      <h2 class="text-base font-semibold text-slate-900 dark:text-slate-100">{% trans "Line items" %}</h2>
+      <a href="{{ quote.estimate_url }}" class="text-sm font-semibold text-brand-primary hover:text-blue-600 dark:text-sky-400">{% trans "View estimate" %}</a>
+    </div>
+    <div class="mt-4" id="quote-items" hx-get="{% url 'ui:quote-items' quote.pk %}" hx-trigger="load" hx-target="#quote-items" hx-swap="outerHTML">
+      {% include "_components/loading_skeleton.html" with rows=4 %}
+    </div>
+  </section>
+
+  <div x-data="{ open: false }" x-on:confirm-open.window="if($event.detail === 'delete-quote'){ open = true }" x-cloak>
+    <div x-show="open" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-sm" role="alertdialog" aria-modal="true">
+      <div class="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl dark:border-slate-700 dark:bg-slate-900">
+        <h2 class="text-lg font-semibold text-slate-900 dark:text-slate-100">{% trans "Delete quote?" %}</h2>
+        <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">{% trans "This action cannot be undone." %}</p>
+        <div class="mt-6 flex justify-end gap-3">
+          <button type="button" class="btn-ghost" @click="open = false">{% trans "Cancel" %}</button>
+          <button type="button" class="btn-primary" @click="$dispatch('confirm-accepted', { id: 'delete-quote' }); open = false;">{% trans "Delete" %}</button>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

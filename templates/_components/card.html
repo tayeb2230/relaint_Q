@@ -1,0 +1,22 @@
+<section class="card {{ classes }}">
+  {% if title %}
+    <header class="mb-4 flex items-center justify-between gap-3">
+      <div>
+        <h2 class="text-base font-semibold text-slate-900 dark:text-slate-100">{{ title }}</h2>
+        {% if description %}
+          <p class="text-sm text-slate-500 dark:text-slate-400">{{ description }}</p>
+        {% endif %}
+      </div>
+      {% if actions %}
+        <div class="flex items-center gap-2">
+          {% for action in actions %}
+            {% include "_components/button.html" with tag=action.tag|default:'a' href=action.url label=action.label variant=action.variant|default:'ghost' icon=action.icon %}
+          {% endfor %}
+        </div>
+      {% endif %}
+    </header>
+  {% endif %}
+  <div class="space-y-4">
+    {{ slot|default:content }}
+  </div>
+</section>

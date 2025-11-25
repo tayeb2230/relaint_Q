@@ -1,0 +1,111 @@
+{% load i18n %}
+<div class="space-y-4">
+  <form id="rfq-upload-form"
+        x-data="{ uploading: false, files: [] }"
+        @submit.prevent="
+          uploading = true;
+          const formData = new FormData($el);
+          fetch('{% url 'ui:rfq-upload' project.pk %}', {
+            method: 'POST',
+            body: formData,
+            headers: {
+              'X-CSRFToken': formData.get('csrfmiddlewaretoken'),
+              'X-Requested-With': 'XMLHttpRequest'
+            }
+          })
+          .then(response => {
+            console.log('Response status:', response.status);
+            if (response.ok) {
+              // Try to parse as JSON
+              return response.json().then(data => {
+                alert(data.message || 'Files uploaded successfully!');
+                $el.reset();
+                files = [];
+                // Reload RFQ list
+                if (typeof htmx !== 'undefined') {
+                  htmx.trigger('#rfq-list-container', 'reload');
+                } else {
+                  // Fallback: reload page
+                  setTimeout(() => window.location.reload(), 500);
+                }
+                uploading = false;
+              }).catch(err => {
+                // JSON parse failed but upload was successful
+                alert('Files uploaded successfully!');
+                setTimeout(() => window.location.reload(), 500);
+                uploading = false;
+              });
+            } else {
+              // Error response
+              return response.text().then(text => {
+                uploading = false;
+                try {
+                  const data = JSON.parse(text);
+                  alert('Error: ' + (data.message || 'Upload failed'));
+                } catch (e) {
+                  alert('Error uploading files. Please try again.');
+                }
+              });
+            }
+          })
+          .catch(error => {
+            console.error('Upload error:', error);
+            alert('Error uploading files. Please try again.');
+            uploading = false;
+          })
+        ">
+    {% csrf_token %}
+    
+    <div class="flex flex-col gap-2">
+      <label class="label">{% trans "Upload RFQ Files" %}</label>
+      <div class="border-2 border-dashed border-slate-300 dark:border-slate-700 rounded-lg p-6 text-center">
+        <input 
+          type="file" 
+          name="files" 
+          multiple 
+          accept=".pdf,.dwg,.ifc,.xlsx"
+          class="hidden"
+          id="rfq-file-input"
+          @change="files = Array.from($event.target.files).map(f => f.name)">
+        <label for="rfq-file-input" class="cursor-pointer">
+          <i data-lucide="upload-cloud" class="w-12 h-12 mx-auto text-slate-400 mb-2"></i>
+          <p class="text-sm text-slate-600 dark:text-slate-400">
+            {% trans "Click to upload or drag and drop" %}
+          </p>
+          <p class="text-xs text-slate-500 dark:text-slate-500 mt-1">
+            {% trans "PDF, DWG, IFC, XLSX files supported" %}
+          </p>
+        </label>
+        <div x-show="files.length > 0" class="mt-3 text-left">
+          <p class="text-sm font-medium mb-2">{% trans "Selected files:" %}</p>
+          <ul class="text-sm text-slate-600 dark:text-slate-400 space-y-1">
+            <template x-for="file in files" :key="file">
+              <li x-text="file"></li>
+            </template>
+          </ul>
+        </div>
+      </div>
+    </div>
+    
+    <div class="flex flex-col gap-1">
+      <label for="notes" class="label">{% trans "Notes" %}</label>
+      <textarea 
+        id="notes" 
+        name="notes" 
+        rows="3" 
+        class="input"
+        placeholder="{% trans 'Add any notes about this RFQ...' %}"></textarea>
+    </div>
+    
+    <div class="flex justify-end gap-2">
+      <button type="submit" class="btn-primary" :disabled="uploading || files.length === 0">
+        <svg x-show="uploading" class="animate-spin h-4 w-4 mr-2 inline-block" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+        </svg>
+        <span x-text="uploading ? '{% trans "Uploading..." %}' : '{% trans "Upload Files" %}'"></span>
+      </button>
+    </div>
+  </form>
+</div>
+

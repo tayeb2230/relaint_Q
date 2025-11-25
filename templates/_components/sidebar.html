@@ -1,0 +1,52 @@
+{% load i18n ui static %}
+<nav class="space-y-2 px-4 py-3 text-sm font-medium text-slate-600 dark:text-slate-300" aria-label="{% trans 'Sidebar' %}">
+  <a href="{% url 'ui:dashboard' %}"
+     class="group flex items-center gap-3 rounded-xl px-3 py-3 transition-all duration-200 hover:bg-gradient-to-r hover:from-blue-50 hover:to-indigo-50 hover:shadow-sm hover:scale-[1.02] dark:hover:from-blue-900/20 dark:hover:to-indigo-900/20 {{ request|active_link:'ui:dashboard' }}"
+     aria-current="{{ request|active_aria:'ui:dashboard' }}">
+    <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-blue-100 to-indigo-100 text-blue-600 shadow-sm transition-all duration-200 group-hover:from-blue-200 group-hover:to-indigo-200 group-hover:shadow-md group-hover:scale-110 dark:from-blue-900/30 dark:to-indigo-900/30 dark:text-blue-400">
+      <i data-lucide="layout-dashboard" class="h-5 w-5 transition-transform duration-200 group-hover:scale-110"></i>
+    </span>
+    <span class="truncate font-medium transition-colors duration-200 group-hover:text-blue-700 dark:group-hover:text-blue-300">{% trans "Dashboard" %}</span>
+    <div class="ml-auto h-2 w-2 rounded-full bg-blue-500 opacity-0 transition-all duration-200 group-hover:opacity-100"></div>
+  </a>
+  
+  <a href="{% url 'ui:projects-list' %}"
+     class="group flex items-center gap-3 rounded-xl px-3 py-3 transition-all duration-200 hover:bg-gradient-to-r hover:from-emerald-50 hover:to-green-50 hover:shadow-sm hover:scale-[1.02] dark:hover:from-emerald-900/20 dark:hover:to-green-900/20 {{ request|active_link:'ui:projects-list' }}"
+     aria-current="{{ request|active_aria:'ui:projects-list' }}">
+    <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-100 to-green-100 text-emerald-600 shadow-sm transition-all duration-200 group-hover:from-emerald-200 group-hover:to-green-200 group-hover:shadow-md group-hover:scale-110 dark:from-emerald-900/30 dark:to-green-900/30 dark:text-emerald-400">
+      <i data-lucide="folder-kanban" class="h-5 w-5 transition-transform duration-200 group-hover:scale-110"></i>
+    </span>
+    <span class="truncate font-medium transition-colors duration-200 group-hover:text-emerald-700 dark:group-hover:text-emerald-300">{% trans "Projects" %}</span>
+    <div class="ml-auto h-2 w-2 rounded-full bg-emerald-500 opacity-0 transition-all duration-200 group-hover:opacity-100"></div>
+  </a>
+  
+  <a href="{% url 'ui:quotes-list' %}"
+     class="group flex items-center gap-3 rounded-xl px-3 py-3 transition-all duration-200 hover:bg-gradient-to-r hover:from-purple-50 hover:to-violet-50 hover:shadow-sm hover:scale-[1.02] dark:hover:from-purple-900/20 dark:hover:to-violet-900/20 {{ request|active_link:'ui:quotes-list' }}"
+     aria-current="{{ request|active_aria:'ui:quotes-list' }}">
+    <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-purple-100 to-violet-100 text-purple-600 shadow-sm transition-all duration-200 group-hover:from-purple-200 group-hover:to-violet-200 group-hover:shadow-md group-hover:scale-110 dark:from-purple-900/30 dark:to-violet-900/30 dark:text-purple-400">
+      <i data-lucide="file-text" class="h-5 w-5 transition-transform duration-200 group-hover:scale-110"></i>
+    </span>
+    <span class="truncate font-medium transition-colors duration-200 group-hover:text-purple-700 dark:group-hover:text-purple-300">{% trans "Quotes" %}</span>
+    <div class="ml-auto h-2 w-2 rounded-full bg-purple-500 opacity-0 transition-all duration-200 group-hover:opacity-100"></div>
+  </a>
+  
+  <a href="{% url 'ui:estimate-case' %}"
+     class="group flex items-center gap-3 rounded-xl px-3 py-3 transition-all duration-200 hover:bg-gradient-to-r hover:from-indigo-50 hover:to-purple-50 hover:shadow-sm hover:scale-[1.02] dark:hover:from-indigo-900/20 dark:hover:to-purple-900/20 {{ request|active_link:'ui:estimate-case' }}"
+     aria-current="{{ request|active_aria:'ui:estimate-case' }}">
+    <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-100 to-purple-100 text-indigo-600 shadow-sm transition-all duration-200 group-hover:from-indigo-200 group-hover:to-purple-200 group-hover:shadow-md group-hover:scale-110 dark:from-indigo-900/30 dark:to-purple-900/30 dark:text-indigo-400">
+      <i data-lucide="book-open" class="h-5 w-5 transition-transform duration-200 group-hover:scale-110"></i>
+    </span>
+    <span class="truncate font-medium transition-colors duration-200 group-hover:text-indigo-700 dark:group-hover:text-indigo-300">{% trans "Case Studies" %}</span>
+    <div class="ml-auto h-2 w-2 rounded-full bg-indigo-500 opacity-0 transition-all duration-200 group-hover:opacity-100"></div>
+  </a>
+  
+  <a href="{% url 'ui:profile-settings' %}"
+     class="group flex items-center gap-3 rounded-xl px-3 py-3 transition-all duration-200 hover:bg-gradient-to-r hover:from-amber-50 hover:to-orange-50 hover:shadow-sm hover:scale-[1.02] dark:hover:from-amber-900/20 dark:hover:to-orange-900/20 {{ request|active_link:'ui:profile-settings' }}"
+     aria-current="{{ request|active_aria:'ui:profile-settings' }}">
+    <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-amber-100 to-orange-100 text-amber-600 shadow-sm transition-all duration-200 group-hover:from-amber-200 group-hover:to-orange-200 group-hover:shadow-md group-hover:scale-110 dark:from-amber-900/30 dark:to-orange-900/30 dark:text-amber-400">
+      <i data-lucide="settings" class="h-5 w-5 transition-transform duration-200 group-hover:scale-110"></i>
+    </span>
+    <span class="truncate font-medium transition-colors duration-200 group-hover:text-amber-700 dark:group-hover:text-amber-300">{% trans "Settings" %}</span>
+    <div class="ml-auto h-2 w-2 rounded-full bg-amber-500 opacity-0 transition-all duration-200 group-hover:opacity-100"></div>
+  </a>
+</nav>

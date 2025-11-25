@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: ankane/pgvector
+        env:
+          POSTGRES_DB: steelquote
+          POSTGRES_USER: steelquote
+          POSTGRES_PASSWORD: steelquote
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U steelquote" --health-interval 10s --health-timeout 5s --health-retries 5
+      redis:
+        image: redis:7
+        ports:
+          - 6379:6379
+
+    env:
+      DATABASE_URL: postgres://steelquote:steelquote@localhost:5432/steelquote
+      REDIS_URL: redis://localhost:6379/0
+      SECRET_KEY: test
+      DJANGO_DEBUG: false
+      QUOTE_TEMPLATE_COMPANY_NAME: CI SteelQuote
+      QUOTE_TEMPLATE_TRN: 000000000
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install system deps
+        run: sudo apt-get update && sudo apt-get install -y libpango-1.0-0 libpangoft2-1.0-0 libpangocairo-1.0-0 libcairo2 shared-mime-info
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+      - name: Lint
+        run: ruff check .
+      - name: Tests
+        run: pytest

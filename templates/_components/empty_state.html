@@ -1,0 +1,13 @@
+{% load i18n %}
+<div class="mx-auto max-w-sm text-center">
+  <div class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-300">
+    <i data-lucide="{{ icon|default:'package-search' }}" class="h-6 w-6"></i>
+  </div>
+  <h3 class="text-base font-semibold text-slate-800 dark:text-slate-100">{{ title|default:_("Nothing to display yet") }}</h3>
+  <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">{{ description|default:_("Try adjusting your filters or creating a new item.") }}</p>
+  {% if action_label %}
+    <div class="mt-4">
+      {% include "_components/button.html" with tag="a" href=action_url label=action_label variant="primary" %}
+    </div>
+  {% endif %}
+</div>

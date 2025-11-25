@@ -1,0 +1,528 @@
+{% load i18n humanize %}
+<div class="space-y-4">
+  <div class="border border-slate-200 dark:border-slate-800 rounded-lg p-4 bg-white dark:bg-slate-900"
+       x-data="window.reliantEstimatorComponent({projectName: '{{ project.name|escapejs }}', projectId: {{ project.id }}, autoTrigger: {{ has_rfq_files|yesno:'true,false' }}})"
+       x-init="initAutoRun()">
+    <div class="flex flex-wrap items-start justify-between gap-4 mb-4">
+      <div>
+        <h3 class="text-lg font-semibold text-slate-900 dark:text-slate-100">
+          {% trans "Reliant GPT on Demand" %}
+        </h3>
+        <p class="text-sm text-slate-600 dark:text-slate-400">
+          {% trans "Brief Reliant GPT with project context to preview an estimate narrative. Outputs are not persisted automatically." %}
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+          <i data-lucide="sparkles" class="w-4 h-4"></i>
+          {% trans "AI assisted" %}
+        </div>
+        <button type="button"
+                class="btn btn-sm btn-secondary inline-flex items-center gap-2"
+                @click="generateFromProject"
+                :disabled="loading || !projectId">
+          <i data-lucide="cpu" class="w-4 h-4"></i>
+          {% trans "Auto from project files" %}
+        </button>
+      </div>
+    </div>
+
+    <form class="grid gap-4 md:grid-cols-2" x-ref="form" @submit.prevent="submit">
+      {% csrf_token %}
+      <div>
+        <label class="form-label" for="ai-project-name">{% trans "Project name" %}</label>
+        <input id="ai-project-name"
+               name="project_name"
+               type="text"
+               class="input w-full"
+               x-model="projectName">
+      </div>
+      <div>
+        <label class="form-label" for="ai-area">{% trans "Total area (m²)" %}</label>
+        <input id="ai-area"
+               name="area"
+               type="number"
+               step="0.01"
+               min="0"
+               class="input w-full"
+               placeholder="2500"
+               inputmode="decimal">
+      </div>
+      <div class="md:col-span-2">
+        <label class="form-label" for="ai-scope">{% trans "Scope overview" %}</label>
+        <textarea id="ai-scope"
+                  name="scope"
+                  rows="3"
+                  class="textarea w-full"
+                  placeholder="{% trans 'Erect structural steel frame, mezzanine decking, cladding, MEP allowances…' %}"></textarea>
+      </div>
+      <div class="md:col-span-2">
+        <label class="form-label" for="ai-instructions">{% trans "Additional instructions (optional)" %}</label>
+        <textarea id="ai-instructions"
+                  name="instructions"
+                  rows="2"
+                  class="textarea w-full"
+                  placeholder="{% trans 'Include logistics breakdown, reflect BOQ findings, or request JSON for dashboards.' %}"></textarea>
+      </div>
+      <div>
+        <label class="form-label" for="ai-response-format">{% trans "Response format" %}</label>
+        <select id="ai-response-format"
+                name="response_format"
+                class="select w-full"
+                x-model="responseFormat">
+          <option value="text">{% trans "Narrative report (text)" %}</option>
+          <option value="json">{% trans "Structured JSON" %}</option>
+        </select>
+      </div>
+      <div>
+        <label class="form-label" for="ai-temperature">{% trans "Creativity (temperature)" %}</label>
+        <div class="flex items-center gap-3">
+          <input id="ai-temperature"
+                 name="temperature"
+                 type="number"
+                 step="0.1"
+                 min="0"
+                 max="2"
+                 class="input w-full"
+                 x-model.number="temperature">
+          <span class="text-xs text-slate-500 dark:text-slate-400">
+            {% trans "Lower numbers keep pricing conservative." %}
+          </span>
+        </div>
+      </div>
+      <div class="md:col-span-2 flex flex-wrap items-center gap-2">
+        <button type="submit"
+                class="btn btn-primary inline-flex items-center gap-2"
+                :disabled="loading">
+          <svg class="w-4 h-4 animate-spin" x-show="loading" style="display: none;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+          </svg>
+          <i data-lucide="wand-2" class="w-4 h-4" x-show="!loading"></i>
+          <span>{% trans "Generate preview" %}</span>
+        </button>
+        <button type="button"
+                class="btn btn-ghost btn-sm"
+                @click="resetOutput"
+                x-show="report || error"
+                style="display: none;">
+          {% trans "Clear output" %}
+        </button>
+      </div>
+    </form>
+
+    <template x-if="error">
+      <div class="alert alert-error mt-4">
+        <i data-lucide="alert-triangle" class="w-4 h-4"></i>
+        <span x-text="error"></span>
+      </div>
+    </template>
+
+    <template x-if="report">
+      <div class="mt-4 border border-indigo-100 dark:border-slate-700 rounded-lg bg-indigo-50/60 dark:bg-slate-800 p-4 overflow-x-auto">
+        <div class="flex items-center justify-between mb-3">
+          <h4 class="text-sm font-semibold text-indigo-700 dark:text-indigo-300">
+            {% trans "Reliant GPT response" %}
+          </h4>
+          <span class="text-xs text-slate-500 dark:text-slate-400" x-text="responseFormat === 'json' ? 'JSON' : 'Text'"></span>
+        </div>
+        <template x-if="responseFormat === 'json' && typeof report === 'object'">
+          <pre class="text-xs whitespace-pre-wrap text-slate-800 dark:text-slate-200" x-text="JSON.stringify(report, null, 2)"></pre>
+        </template>
+        <template x-if="responseFormat === 'json' && typeof report !== 'object'">
+          <pre class="text-xs whitespace-pre-wrap text-slate-800 dark:text-slate-200" x-text="report"></pre>
+        </template>
+        <template x-if="responseFormat !== 'json'">
+          <pre class="text-sm whitespace-pre-wrap text-slate-800 dark:text-slate-200" x-text="report"></pre>
+        </template>
+      </div>
+    </template>
+  </div>
+
+  {% if estimate %}
+    <div class="border border-slate-200 dark:border-slate-800 rounded-lg p-4 bg-gradient-to-br from-indigo-50 to-blue-50 dark:from-slate-800 dark:to-slate-900" x-data="{ emailModalOpen: false }">
+      <div class="flex items-start justify-between mb-4">
+        <div>
+          <h3 class="text-lg font-semibold text-slate-900 dark:text-slate-100">
+            {% trans "Cost Estimate" %}
+          </h3>
+          <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">
+            {% trans "Generated" %}: {{ estimate.updated_at|date:"M d, Y H:i" }}
+          </p>
+        </div>
+        <div class="text-right">
+          <p class="text-xs text-slate-500 dark:text-slate-400">{% trans "Grand Total" %}</p>
+          <p class="text-2xl font-bold text-indigo-600 dark:text-indigo-400">
+            {{ estimate.grand_total|floatformat:2|intcomma }} AED
+          </p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 md:grid-cols-3 gap-3 mt-4 pt-4 border-t border-slate-200 dark:border-slate-700">
+        <div>
+          <p class="text-xs text-slate-500 dark:text-slate-400">{% trans "Direct Cost" %}</p>
+          <p class="text-sm font-semibold text-slate-900 dark:text-slate-100">
+            {{ estimate.direct_cost|floatformat:2|intcomma }} AED
+          </p>
+        </div>
+        <div>
+          <p class="text-xs text-slate-500 dark:text-slate-400">{% trans "Overheads" %}</p>
+          <p class="text-sm font-semibold text-slate-900 dark:text-slate-100">
+            {{ estimate.overheads|floatformat:2|intcomma }} AED
+          </p>
+        </div>
+        <div>
+          <p class="text-xs text-slate-500 dark:text-slate-400">{% trans "Contingency" %}</p>
+          <p class="text-sm font-semibold text-slate-900 dark:text-slate-100">
+            {{ estimate.contingency|floatformat:2|intcomma }} AED
+          </p>
+        </div>
+        <div>
+          <p class="text-xs text-slate-500 dark:text-slate-400">{% trans "Margin" %}</p>
+          <p class="text-sm font-semibold text-slate-900 dark:text-slate-100">
+            {{ estimate.margin_pct|floatformat:1 }}%
+          </p>
+        </div>
+        <div>
+          <p class="text-xs text-slate-500 dark:text-slate-400">{% trans "Sell Price" %}</p>
+          <p class="text-sm font-semibold text-slate-900 dark:text-slate-100">
+            {{ estimate.sell_price|floatformat:2|intcomma }} AED
+          </p>
+        </div>
+        <div>
+          <p class="text-xs text-slate-500 dark:text-slate-400">{% trans "VAT (5%)" %}</p>
+          <p class="text-sm font-semibold text-slate-900 dark:text-slate-100">
+            {{ estimate.vat_5pct|floatformat:2|intcomma }} AED
+          </p>
+        </div>
+      </div>
+
+      {% if estimate.items.all %}
+        <div class="mt-4 pt-4 border-t border-slate-200 dark:border-slate-700">
+          <p class="text-xs font-medium text-slate-700 dark:text-slate-300 mb-2">
+            {% trans "Breakdown by Category" %}:
+          </p>
+          <div class="grid grid-cols-2 md:grid-cols-3 gap-2">
+            {% for item in estimate.items.all %}
+              <div class="flex items-center justify-between text-sm">
+                <span class="text-slate-600 dark:text-slate-400">{{ item.get_category_display|title }}</span>
+                <span class="font-medium text-slate-900 dark:text-slate-100">
+                  {{ item.total_cost|floatformat:2|intcomma }} AED
+                </span>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      {% endif %}
+
+      <div class="flex flex-wrap items-center gap-2 mt-4 pt-4 border-t border-slate-200 dark:border-slate-700">
+        <button
+          type="button"
+          class="btn btn-sm btn-primary inline-flex items-center gap-2"
+          x-data
+          @click="
+            $el.disabled = true;
+            const originalHTML = $el.innerHTML;
+            $el.innerHTML = '<svg class=\'w-4 h-4 animate-spin\' fill=\'none\' stroke=\'currentColor\' viewBox=\'0 0 24 24\'><circle class=\'opacity-25\' cx=\'12\' cy=\'12\' r=\'10\' stroke=\'currentColor\' stroke-width=\'4\'></circle><path class=\'opacity-75\' fill=\'currentColor\' d=\'M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z\'></path></svg><span>{% trans "Generating..." %}</span>';
+
+            function getCookie(name) {
+              let cookieValue = null;
+              if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                  const cookie = cookies[i].trim();
+                  if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                  }
+                }
+              }
+              return cookieValue;
+            }
+
+            const csrftoken = getCookie('csrftoken') || document.querySelector('[name=csrfmiddlewaretoken]')?.value || '';
+
+            fetch('{% url "ui:estimate-generate-pdf" estimate.pk %}', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': csrftoken,
+              },
+              credentials: 'same-origin',
+              body: JSON.stringify({language: 'en'})
+            })
+            .then(r => r.json())
+            .then(data => {
+              if(data.success && data.is_pdf) {
+                if(data.pdf_url) {
+                  window.open(data.pdf_url, '_blank');
+                  alert('{% trans "PDF generated successfully!" %}');
+                } else {
+                  alert('{% trans "PDF generated successfully!" %}\n' + (data.pdf_filename || ''));
+                }
+              } else {
+                // PDF generation failed - show error with installation instructions
+                let errorMsg = data.error || '{% trans "PDF generation failed" %}';
+                if(data.fallback_file) {
+                  errorMsg += '\n\n{% trans "A text file was generated instead. To generate PDFs, please install the required system libraries." %}';
+                }
+                alert('{% trans "Error generating PDF" %}:\n\n' + errorMsg);
+              }
+              $el.disabled = false;
+              $el.innerHTML = originalHTML;
+              if (typeof lucide !== 'undefined') {
+                lucide.createIcons();
+              }
+            })
+            .catch(err => {
+              console.error(err);
+              alert('{% trans "Error generating PDF" %}: ' + (err.message || ''));
+              $el.disabled = false;
+              $el.innerHTML = originalHTML;
+              if (typeof lucide !== 'undefined') {
+                lucide.createIcons();
+              }
+            });
+          ">
+          <i data-lucide="file-down" class="w-4 h-4"></i>
+          {% trans "Generate PDF" %}
+        </button>
+
+        <button
+          type="button"
+          class="btn btn-sm btn-secondary inline-flex items-center gap-2"
+          @click="emailModalOpen = true">
+          <i data-lucide="mail" class="w-4 h-4"></i>
+          {% trans "Send Email" %}
+        </button>
+
+        <a href="/api/estimates/{{ estimate.pk }}/"
+           class="btn btn-sm btn-outline inline-flex items-center gap-2"
+           target="_blank">
+          <i data-lucide="external-link" class="w-4 h-4"></i>
+          {% trans "View Details" %}
+        </a>
+      </div>
+
+      <div
+         class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black bg-opacity-50"
+         x-show="emailModalOpen"
+         x-cloak
+         style="display: none;"
+         @click.away="emailModalOpen = false">
+        <div class="card max-w-lg w-full" @click.stop>
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-semibold text-slate-900 dark:text-slate-100">
+              {% trans "Send Quotation Email" %}
+            </h3>
+            <button @click="emailModalOpen = false" class="text-slate-400 hover:text-slate-600">
+              <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+          </div>
+
+          <form
+            x-data="{ sending: false }"
+            @submit.prevent="
+              sending = true;
+              const formData = new FormData($el);
+              const data = {
+                recipients: formData.get('recipients').split(',').map(e => e.trim()),
+                cc: formData.get('cc') ? formData.get('cc').split(',').map(e => e.trim()) : [],
+                message: formData.get('message')
+              };
+              fetch('{% url "ui:estimate-send-email" estimate.pk %}', {
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json',
+                  'X-CSRFToken': formData.get('csrfmiddlewaretoken'),
+                },
+                credentials: 'same-origin',
+                body: JSON.stringify(data)
+              })
+              .then(r => r.json())
+              .then(data => {
+                if(data.success) {
+                  alert(data.message || '{% trans "Email sent successfully!" %}');
+                  emailModalOpen = false;
+                } else {
+                  alert('{% trans "Error sending email" %}: ' + (data.error || ''));
+                }
+                sending = false;
+              })
+              .catch(err => {
+                console.error(err);
+                alert('{% trans "Error sending email" %}');
+                sending = false;
+              });
+            "
+            class="space-y-4">
+            {% csrf_token %}
+
+            <div>
+              <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
+                {% trans "Recipients" %} *
+              </label>
+              <input
+                type="text"
+                name="recipients"
+                class="input w-full"
+                placeholder="client@example.com, manager@example.com"
+                required>
+              <p class="text-xs text-slate-500 mt-1">{% trans "Separate multiple emails with commas" %}</p>
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
+                {% trans "CC (Optional)" %}
+              </label>
+              <input
+                type="text"
+                name="cc"
+                class="input w-full"
+                placeholder="cc@example.com">
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
+                {% trans "Message (Optional)" %}
+              </label>
+              <textarea
+                name="message"
+                class="input w-full"
+                rows="4"
+                placeholder="{% trans 'Add a custom message...' %}"></textarea>
+            </div>
+
+            <div class="flex items-center gap-2 justify-end">
+              <button type="button" @click="emailModalOpen = false" class="btn btn-outline">
+                {% trans "Cancel" %}
+              </button>
+              <button type="submit" class="btn btn-primary" :disabled="sending">
+                <span x-show="!sending">{% trans "Send Email" %}</span>
+                <span x-show="sending" class="inline-flex items-center gap-2">
+                  <i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i>
+                  {% trans "Sending..." %}
+                </span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  {% else %}
+    <div class="text-center py-12 text-slate-500 dark:text-slate-400">
+      <i data-lucide="calculator" class="w-16 h-16 mx-auto mb-3 opacity-30"></i>
+      <p class="text-sm font-medium">{% trans "No estimation yet" %}</p>
+      <p class="text-xs mt-1">{% trans "Upload RFQ files or request a Reliant GPT preview to kick-start costing." %}</p>
+    </div>
+  {% endif %}
+</div>
+
+<script>
+  window.reliantEstimatorComponent = window.reliantEstimatorComponent || function (config) {
+    return {
+      projectId: config.projectId || null,
+      projectName: config.projectName || "",
+      autoTrigger: Object.prototype.hasOwnProperty.call(config, "autoTrigger") ? config.autoTrigger : true,
+      autoTriggered: false,
+      responseFormat: "text",
+      temperature: 0.2,
+      loading: false,
+      report: null,
+      error: null,
+      initAutoRun() {
+        if (this.autoTrigger && !this.autoTriggered && this.projectId) {
+          this.autoTriggered = true;
+          this.generateFromProject();
+        }
+      },
+      submit() {
+        const formData = new FormData(this.$refs.form);
+        const payload = {
+          project_name: (formData.get("project_name") || this.projectName || "").toString().trim(),
+          scope: (formData.get("scope") || "").toString().trim(),
+          area: parseFloat(formData.get("area") || "0") || 0,
+          instructions: (formData.get("instructions") || "").toString().trim(),
+          response_format: this.responseFormat || "text",
+          temperature: parseFloat(formData.get("temperature") || this.temperature || 0.2) || 0.2,
+        };
+
+        if (!payload.project_name) {
+          this.error = "{{ _('Project name is required.')|escapejs }}";
+          return;
+        }
+        if (!payload.scope) {
+          this.error = "{{ _('Scope overview is required to brief Reliant GPT.')|escapejs }}";
+          return;
+        }
+
+        this.projectName = payload.project_name;
+        this.temperature = payload.temperature;
+        this.requestEstimate(payload, formData);
+      },
+      generateFromProject() {
+        if (!this.projectId) {
+          this.error = "{{ _('Project context is not available for this record.')|escapejs }}";
+          return;
+        }
+        this.autoTriggered = true;
+        const formData = new FormData(this.$refs.form);
+        const payload = {
+          project: this.projectId,
+          instructions: (formData.get("instructions") || "").toString().trim(),
+          response_format: this.responseFormat || "text",
+          temperature: parseFloat(formData.get("temperature") || this.temperature || 0.2) || 0.2,
+        };
+        this.temperature = payload.temperature;
+        this.requestEstimate(payload, formData);
+      },
+      requestEstimate(payload, formData) {
+        this.error = null;
+        this.report = null;
+        this.loading = true;
+
+        const csrftoken = this.csrfToken(formData);
+
+        fetch("/api/estimates/ai/generate/", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-CSRFToken": csrftoken,
+          },
+          credentials: "same-origin",
+          body: JSON.stringify(payload),
+        })
+          .then(async (response) => {
+            const data = await response.json().catch(() => ({}));
+            if (!response.ok || data.success === false) {
+              const message = data.error || response.statusText || "Request failed";
+              throw new Error(message);
+            }
+            this.report = data.report || null;
+            this.responseFormat = payload.response_format || this.responseFormat;
+          })
+          .catch((error) => {
+            this.error = error.message || "{{ _('Unable to generate a response at this time.')|escapejs }}";
+          })
+          .finally(() => {
+            this.loading = false;
+            if (typeof lucide !== "undefined") {
+              lucide.createIcons();
+            }
+          });
+      },
+      resetOutput() {
+        this.report = null;
+        this.error = null;
+      },
+      csrfToken(formData) {
+        const tokenFromForm = formData.get("csrfmiddlewaretoken");
+        if (tokenFromForm) {
+          return tokenFromForm;
+        }
+        const match = document.cookie.match(/csrftoken=([^;]+)/);
+        return match ? decodeURIComponent(match[1]) : "";
+      },
+    };
+  };
+</script>

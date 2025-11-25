@@ -1,0 +1,120 @@
+{% extends "_layouts/app.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Projects" %}{% endblock %}
+
+{% block breadcrumbs %}
+  {% include "_components/breadcrumbs.html" with crumbs=breadcrumbs_items %}
+{% endblock %}
+
+{% block toolbar %}
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-semibold text-slate-900 dark:text-slate-100">{% trans "Projects" %}</h1>
+      <p class="text-sm text-slate-500 dark:text-slate-400">{% trans "Manage estimates, RFQs, and quotations for each client project." %}</p>
+    </div>
+    <div class="flex items-center gap-2">
+      <button type="button" 
+              class="btn-primary"
+              x-data
+              @click="$dispatch('modal-open', 'project-modal'); setTimeout(() => { if(window.lucide) lucide.createIcons(); }, 100);">
+        <i data-lucide="plus" class="h-4 w-4"></i>
+        {% trans "New project" %}
+      </button>
+      <button type="button" class="btn-ghost" x-data @click="$dispatch('drawer-toggle', 'project-filters')">
+        <i data-lucide="sliders-horizontal" class="h-4 w-4"></i>
+        {% trans "Filters" %}
+      </button>
+    </div>
+  </div>
+{% endblock %}
+
+{% block content %}
+  <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div class="relative w-full sm:w-72">
+      <label for="project-search" class="sr-only">{% trans "Search projects" %}</label>
+      <input id="project-search"
+             name="q"
+             type="search"
+             class="input ps-10"
+             placeholder="{% trans 'Search projects...' %}"
+             hx-get="{% url 'ui:projects-table' %}"
+             hx-target="#projects-table"
+             hx-trigger="keyup changed delay:500ms"
+             hx-include="[name='sector']">
+      <span class="pointer-events-none absolute inset-y-0 start-0 flex items-center ps-3 text-slate-400">
+        <i data-lucide="search" class="h-4 w-4"></i>
+      </span>
+    </div>
+    <div class="flex items-center gap-2">
+      <select name="sector"
+              class="input"
+              hx-get="{% url 'ui:projects-table' %}"
+              hx-target="#projects-table"
+              hx-trigger="change">
+        <option value="">{% trans "All sectors" %}</option>
+        {% for value,label in sectors %}
+          <option value="{{ value }}">{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+  </div>
+
+  <div id="projects-table" hx-get="{% url 'ui:projects-table' %}" hx-trigger="load" hx-target="#projects-table" hx-swap="outerHTML">
+    {% include "_components/loading_skeleton.html" with rows=5 %}
+  </div>
+
+  <div id="project-modal" x-data="{ open: false }" x-on:modal-open.window="if($event.detail === 'project-modal'){ open = true }" x-on:modal-close.window="if($event.detail === 'project-modal'){ open = false }" x-cloak>
+    <div x-show="open" class="fixed inset-0 z-40 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-sm" role="dialog" aria-modal="true">
+      <div class="w-full max-w-xl rounded-2xl border border-slate-200 bg-white shadow-xl dark:border-slate-700 dark:bg-slate-900">
+        <div class="flex items-center justify-between border-b border-slate-200 px-6 py-4 dark:border-slate-700">
+          <h2 class="text-lg font-semibold text-slate-900 dark:text-slate-100">{% trans "Create project" %}</h2>
+          <button type="button" class="btn-ghost btn-sm" @click="open = false">
+            <span class="sr-only">{% trans "Close" %}</span>
+            <i data-lucide="x" class="h-4 w-4"></i>
+          </button>
+        </div>
+        <div class="px-6 py-4">
+          <div id="project-modal-content" x-init="setTimeout(() => { if(window.htmx) htmx.process($el); if(window.lucide) lucide.createIcons(); }, 100)">
+            {% include "projects/form.html" with form=project_form action=form_action %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Debug: Log when modal opens
+  window.addEventListener('modal-open', (e) => {
+    console.log('✅ Modal opened:', e.detail);
+    
+    // Check HTMX
+    console.log('HTMX loaded:', typeof htmx);
+    
+    // Check form
+    const form = document.querySelector('form[hx-post]');
+    console.log('Form found:', !!form);
+    console.log('Form action:', form?.getAttribute('hx-post'));
+    
+    if (form && window.htmx) {
+      console.log('⚡ Processing form with HTMX...');
+      htmx.process(form);
+    }
+  });
+  
+  // Debug: Log HTMX events
+  document.body.addEventListener('htmx:beforeRequest', (e) => {
+    console.log('📤 HTMX beforeRequest:', e.detail.pathInfo.requestPath);
+  });
+  
+  document.body.addEventListener('htmx:afterRequest', (e) => {
+    console.log('📥 HTMX afterRequest - Status:', e.detail.xhr.status);
+  });
+  
+  document.body.addEventListener('htmx:responseError', (e) => {
+    console.error('❌ HTMX responseError:', e.detail);
+  });
+</script>
+{% endblock %}

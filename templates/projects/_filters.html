@@ -1,0 +1,28 @@
+{% load i18n %}
+<form class="space-y-4" hx-get="{% url 'ui:projects-table' %}" hx-target="#projects-table">
+  {% csrf_token %}
+  <div class="space-y-2">
+    <label for="status" class="label">{% trans "Status" %}</label>
+    <select id="status" name="status" class="input">
+      <option value="">{% trans "Any status" %}</option>
+      {% for value,label in statuses %}
+        <option value="{{ value }}">{{ label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="space-y-2">
+    <label for="client" class="label">{% trans "Client" %}</label>
+    <input id="client" name="client" type="text" class="input" placeholder="{% trans 'Client name' %}">
+  </div>
+  <div class="space-y-2">
+    <label class="label">{% trans "Date range" %}</label>
+    <div class="grid grid-cols-2 gap-3">
+      <input type="date" name="start" class="input">
+      <input type="date" name="end" class="input">
+    </div>
+  </div>
+  <div class="flex items-center justify-end gap-2">
+    <button type="reset" class="btn-ghost">{% trans "Clear" %}</button>
+    <button type="submit" class="btn-primary">{% trans "Apply" %}</button>
+  </div>
+</form>

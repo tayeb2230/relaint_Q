@@ -1,0 +1,8 @@
+{% load i18n %}
+<span class="inline-flex h-10 w-10 items-center justify-center overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700 {{ classes }}">
+  {% if image %}
+    <img src="{{ image }}" alt="{{ alt|default:_('User avatar') }}" class="h-full w-full object-cover">
+  {% else %}
+    <span class="text-sm font-semibold text-slate-700 dark:text-slate-200">{{ initials }}</span>
+  {% endif %}
+</span>

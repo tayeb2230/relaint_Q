@@ -1,0 +1,120 @@
+{% load i18n %}
+{% csrf_token %}
+<div class="space-y-3">
+  {% if rfqs %}
+    {% for rfq in rfqs %}
+      <div class="border border-slate-200 dark:border-slate-800 rounded-lg p-4">
+        <div class="flex items-center gap-2 mb-3">
+          <span class="badge badge-{{ rfq.status }}">{{ rfq.get_status_display }}</span>
+          <span class="text-sm text-slate-500 dark:text-slate-400">
+            {% trans "Received" %}: {{ rfq.received_at|date:"M d, Y" }}
+          </span>
+        </div>
+        
+        {% if rfq.notes %}
+          <p class="text-sm text-slate-600 dark:text-slate-400 mb-3">{{ rfq.notes }}</p>
+        {% endif %}
+        
+        {% if rfq.files.all %}
+          <div class="mb-3">
+            <p class="text-xs font-medium text-slate-700 dark:text-slate-300 mb-2">
+              {% trans "Files" %} ({{ rfq.files.count }}):
+            </p>
+            <ul class="space-y-1">
+              {% for file in rfq.files.all %}
+                <li class="flex items-center gap-2 text-sm">
+                  <i data-lucide="file-text" class="w-4 h-4 text-slate-400"></i>
+                  <span class="text-slate-600 dark:text-slate-400">
+                    {{ file.file.name|truncatechars:50 }}
+                  </span>
+                  <span class="badge badge-sm">{{ file.file_type }}</span>
+                  {% if file.parse_status == 'completed' %}
+                    <span class="text-xs text-green-600 dark:text-green-400">✓ {% trans "Parsed" %}</span>
+                  {% elif file.parse_status == 'parsing' %}
+                    <span class="text-xs text-blue-600 dark:text-blue-400">⏳ {% trans "Parsing..." %}</span>
+                  {% elif file.parse_status == 'pending' %}
+                    <span class="text-xs text-slate-500">⏸ {% trans "Pending" %}</span>
+                  {% endif %}
+                </li>
+              {% endfor %}
+            </ul>
+          </div>
+          
+          <div class="flex items-center justify-end pt-3 border-t border-slate-200 dark:border-slate-700">
+            <button 
+              type="button"
+              class="btn btn-sm btn-primary inline-flex items-center gap-2"
+              x-data
+              @click="
+                if(confirm('{% trans "Parse files with AI? This may take a few minutes." %}')) {
+                  $el.disabled = true;
+                  const originalHTML = $el.innerHTML;
+                  $el.innerHTML = '<svg class=\'w-4 h-4 animate-spin\' fill=\'none\' stroke=\'currentColor\' viewBox=\'0 0 24 24\'><circle class=\'opacity-25\' cx=\'12\' cy=\'12\' r=\'10\' stroke=\'currentColor\' stroke-width=\'4\'></circle><path class=\'opacity-75\' fill=\'currentColor\' d=\'M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z\'></path></svg><span>{% trans "Parsing..." %}</span>';
+                  
+                  // Get CSRF token from cookie or meta tag
+                  function getCookie(name) {
+                    let cookieValue = null;
+                    if (document.cookie && document.cookie !== '') {
+                      const cookies = document.cookie.split(';');
+                      for (let i = 0; i < cookies.length; i++) {
+                        const cookie = cookies[i].trim();
+                        if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                          cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                          break;
+                        }
+                      }
+                    }
+                    return cookieValue;
+                  }
+                  
+                  const csrftoken = getCookie('csrftoken') || document.querySelector('[name=csrfmiddlewaretoken]')?.value || '';
+                  
+                  fetch('{% url "ui:rfq-parse" rfq.project.pk %}', {
+                    method: 'POST',
+                    headers: {
+                      'Content-Type': 'application/json',
+                      'X-CSRFToken': csrftoken,
+                    },
+                    credentials: 'same-origin'
+                  })
+                  .then(response => {
+                    if (!response.ok) {
+                      return response.json().then(err => { throw err; });
+                    }
+                    return response.json();
+                  })
+                  .then(data => {
+                    alert(data.message || '{% trans "Parsing started!" %}');
+                    if (typeof htmx !== 'undefined') {
+                      htmx.trigger('#rfq-list-container', 'reload');
+                      htmx.trigger('#estimation-section', 'reload');
+                    } else {
+                      setTimeout(() => window.location.reload(), 1000);
+                    }
+                  })
+                  .catch(err => {
+                    console.error('Parse error:', err);
+                    alert('{% trans "Error starting parse task" %}: ' + (err.message || err.error || ''));
+                    $el.disabled = false;
+                    $el.innerHTML = originalHTML;
+                    if (typeof lucide !== 'undefined') {
+                      lucide.createIcons();
+                    }
+                  });
+                }
+              ">
+              <i data-lucide="cpu" class="w-4 h-4"></i>
+              <span>{% trans "Parse with AI" %}</span>
+            </button>
+          </div>
+        {% endif %}
+      </div>
+    {% endfor %}
+  {% else %}
+    <div class="text-center py-8 text-slate-500 dark:text-slate-400">
+      <i data-lucide="inbox" class="w-12 h-12 mx-auto mb-2 opacity-50"></i>
+      <p class="text-sm">{% trans "No RFQs uploaded yet" %}</p>
+    </div>
+  {% endif %}
+</div>
+

@@ -1,0 +1,30 @@
+{% load i18n %}
+<template x-for="toast in $store.toasts.items" :key="toast.id">
+  <div x-transition class="pointer-events-auto flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-lg dark:border-slate-700 dark:bg-slate-900">
+    <div class="flex h-10 w-10 items-center justify-center rounded-full"
+         :class="{
+           'bg-emerald-100 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-300': toast.type === 'success',
+           'bg-amber-100 text-amber-600 dark:bg-amber-500/10 dark:text-amber-300': toast.type === 'warning',
+           'bg-rose-100 text-rose-600 dark:bg-rose-500/10 dark:text-rose-300': toast.type === 'error',
+           'bg-blue-100 text-blue-600 dark:bg-blue-500/10 dark:text-blue-300': toast.type === 'info'
+         }">
+      <template x-if="toast.type === 'success'">
+        <i data-lucide="check-circle-2" class="h-5 w-5"></i>
+      </template>
+      <template x-if="toast.type === 'warning'">
+        <i data-lucide="alert-circle" class="h-5 w-5"></i>
+      </template>
+      <template x-if="toast.type === 'error'">
+        <i data-lucide="x-circle" class="h-5 w-5"></i>
+      </template>
+      <template x-if="toast.type === 'info'">
+        <i data-lucide="info" class="h-5 w-5"></i>
+      </template>
+    </div>
+    <p class="flex-1 text-sm text-slate-700 dark:text-slate-200" x-text="toast.message"></p>
+    <button type="button" class="btn-ghost btn-sm" @click="$store.toasts.remove(toast.id)">
+      <span class="sr-only">{% trans "Dismiss" %}</span>
+      <i data-lucide="x" class="h-4 w-4"></i>
+    </button>
+  </div>
+</template>

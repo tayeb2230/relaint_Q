@@ -1,0 +1,71 @@
+{
+  "info": {
+    "name": "SteelQuote API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Auth Token",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/auth/token/",
+          "host": ["{{base_url}}"],
+          "path": ["api", "auth", "token", ""]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"password123\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Projects",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access_token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/projects/",
+          "host": ["{{base_url}}"],
+          "path": ["api", "projects", ""]
+        }
+      }
+    },
+    {
+      "name": "Estimate Price Preview",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access_token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/estimates/1/price-preview/",
+          "host": ["{{base_url}}"],
+          "path": ["api", "estimates", "1", "price-preview", ""]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"items\": [],\n  \"margin_pct\": \"10\",\n  \"overhead_pct\": \"5\",\n  \"contingency_pct\": \"5\"\n}"
+        }
+      }
+    }
+  ]
+}

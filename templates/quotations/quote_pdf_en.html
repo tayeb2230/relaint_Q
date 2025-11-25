@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Quotation - {{ project.code }}</title>
+    <style>
+        @page {
+            size: A4;
+            margin: 2cm 1.5cm;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            font-size: 10pt;
+            line-height: 1.4;
+            color: #333;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #000;
+            padding-bottom: 20px;
+        }
+        
+        .header .logo {
+            max-width: 200px;
+            max-height: 80px;
+            margin: 0 auto 15px;
+            display: block;
+        }
+        
+        .header h1 {
+            margin: 0;
+            font-size: 24pt;
+            color: #000;
+        }
+        
+        .company-info {
+            margin-top: 10px;
+            font-size: 9pt;
+            color: #666;
+        }
+        
+        .project-info {
+            margin-bottom: 30px;
+        }
+        
+        .project-info table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .project-info td {
+            padding: 5px;
+            border: 1px solid #ddd;
+        }
+        
+        .project-info td:first-child {
+            font-weight: bold;
+            background: #f5f5f5;
+            width: 30%;
+        }
+        
+        .items-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+        
+        .items-table th {
+            background: #333;
+            color: white;
+            padding: 8px;
+            text-align: left;
+            font-size: 9pt;
+        }
+        
+        .items-table td {
+            padding: 6px 8px;
+            border-bottom: 1px solid #ddd;
+            font-size: 9pt;
+        }
+        
+        .items-table tr:nth-child(even) {
+            background: #f9f9f9;
+        }
+        
+        .category-row {
+            background: #e8e8e8 !important;
+            font-weight: bold;
+        }
+        
+        .totals {
+            margin-top: 20px;
+            float: right;
+            width: 50%;
+        }
+        
+        .totals table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .totals td {
+            padding: 5px 10px;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .totals td:first-child {
+            font-weight: bold;
+        }
+        
+        .totals td:last-child {
+            text-align: right;
+        }
+        
+        .grand-total {
+            background: #333 !important;
+            color: white !important;
+            font-size: 12pt;
+            font-weight: bold;
+        }
+        
+        .footer {
+            margin-top: 50px;
+            padding-top: 20px;
+            border-top: 1px solid #ddd;
+            font-size: 8pt;
+            color: #666;
+            clear: both;
+        }
+        
+        .text-right {
+            text-align: right;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <img src="{{ STATIC_ROOT }}/img/logo.png" alt="{{ company_name }}" class="logo">
+        <h1>QUOTATION</h1>
+        <div class="company-info">
+            {{ company_name }}<br>
+            TRN: {{ company_trn }}<br>
+            Date: {{ estimate.updated_at|date:"d/m/Y" }}
+        </div>
+    </div>
+    
+    <div class="project-info">
+        <table>
+            <tr>
+                <td>Project Name</td>
+                <td>{{ project.name }}</td>
+            </tr>
+            <tr>
+                <td>Project Code</td>
+                <td>{{ project.code }}</td>
+            </tr>
+            <tr>
+                <td>Client</td>
+                <td>{{ project.client.name }}</td>
+            </tr>
+            <tr>
+                <td>Location</td>
+                <td>{{ project.site_location|default:"As per drawings" }}</td>
+            </tr>
+            <tr>
+                <td>Validity</td>
+                <td>{{ validity_days }} days from date of issue</td>
+            </tr>
+        </table>
+    </div>
+    
+    <h2 style="font-size: 14pt; margin-bottom: 10px;">Cost Breakdown</h2>
+    
+    <table class="items-table">
+        <thead>
+            <tr>
+                <th style="width: 10%;">Category</th>
+                <th style="width: 40%;">Description</th>
+                <th style="width: 12%; text-align: right;">Quantity</th>
+                <th style="width: 8%;">Unit</th>
+                <th style="width: 15%; text-align: right;">Unit Cost (AED)</th>
+                <th style="width: 15%; text-align: right;">Total (AED)</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in items %}
+            <tr>
+                <td>{{ item.get_category_display|title }}</td>
+                <td>{{ item.description }}</td>
+                <td class="text-right">{{ item.quantity|floatformat:2 }}</td>
+                <td>{{ item.unit }}</td>
+                <td class="text-right">{{ item.unit_cost|floatformat:2 }}</td>
+                <td class="text-right"><strong>{{ item.total_cost|floatformat:2 }}</strong></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    
+    <div class="totals">
+        <table>
+            <tr>
+                <td>Direct Cost</td>
+                <td class="text-right">{{ estimate.direct_cost|floatformat:2 }} AED</td>
+            </tr>
+            <tr>
+                <td>Overhead</td>
+                <td class="text-right">{{ estimate.overheads|floatformat:2 }} AED</td>
+            </tr>
+            <tr>
+                <td>Contingency</td>
+                <td class="text-right">{{ estimate.contingency|floatformat:2 }} AED</td>
+            </tr>
+            <tr>
+                <td>Margin{% if estimate.margin_pct %} ({{ estimate.margin_pct|floatformat:1 }}%){% endif %}</td>
+                <td class="text-right">{{ margin_amount|floatformat:2 }} AED</td>
+            </tr>
+            <tr style="border-top: 2px solid #333;">
+                <td><strong>Sell Price</strong></td>
+                <td class="text-right"><strong>{{ estimate.sell_price|floatformat:2 }} AED</strong></td>
+            </tr>
+            <tr>
+                <td>VAT (5%)</td>
+                <td class="text-right">{{ estimate.vat_5pct|floatformat:2 }} AED</td>
+            </tr>
+            <tr class="grand-total">
+                <td>GRAND TOTAL</td>
+                <td class="text-right">{{ estimate.grand_total|floatformat:2 }} AED</td>
+            </tr>
+        </table>
+    </div>
+    
+    <div class="footer">
+        <p><strong>Terms & Conditions:</strong></p>
+        <ul style="margin: 5px 0; padding-left: 20px;">
+            <li>Prices are in UAE Dirhams (AED)</li>
+            <li>Validity: {{ validity_days }} days from date of quotation</li>
+            <li>Payment terms: As per contract</li>
+            <li>Delivery: As per project schedule</li>
+            <li>Scope: As per approved drawings and specifications</li>
+        </ul>
+        
+        <p style="margin-top: 20px;">
+            <strong>{{ company_name }}</strong><br>
+            TRN: {{ company_trn }}
+        </p>
+    </div>
+</body>
+</html>
+

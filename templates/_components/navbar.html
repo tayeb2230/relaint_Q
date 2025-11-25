@@ -1,0 +1,57 @@
+{% load i18n static %}
+<header x-data="{ open: false }" class="border-b border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+  <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
+    <div class="flex items-center gap-3">
+      <button type="button" class="btn-ghost btn-sm lg:hidden" @click="open = !open" :aria-expanded="open.toString()" aria-controls="mobile-sidebar">
+        <span class="sr-only">{% trans "Toggle navigation" %}</span>
+        <svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6h16.5M3.75 12h16.5M3.75 18h16.5" />
+        </svg>
+      </button>
+      <a href="{% url 'ui:dashboard' %}" class="inline-flex items-center gap-2 py-1 hover:opacity-80 transition-opacity">
+        <img src="{% static 'img/logo.png' %}" alt="Reliant Steel" class="h-10 w-auto">
+        <span class="text-lg font-semibold text-slate-900 dark:text-slate-100">Reliant Steel</span>
+      </a>
+    </div>
+    <nav aria-label="{% trans 'Global' %}" class="hidden items-center gap-3 lg:flex">
+      <form action="{% url 'set_language' %}" method="post" class="inline-flex">{% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <select name="language" onchange="this.form.submit()" class="input w-32">
+          <option value="en" {% if LANGUAGE_CODE == 'en' %}selected{% endif %}>{% trans "English" %}</option>
+          <option value="ar" {% if LANGUAGE_CODE == 'ar' %}selected{% endif %}>{% trans "Arabic" %}</option>
+        </select>
+      </form>
+      <button type="button" class="btn-ghost" @click="$store.theme.toggle()" :aria-label="$store.theme.scheme === 'dark' ? '{% trans 'Switch to light mode' %}' : '{% trans 'Switch to dark mode' %}'">
+        <template x-if="$store.theme.scheme === 'dark'">
+          <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
+            <path d="M17.293 13.293A8 8 0 0 1 6.707 2.707a8 8 0 1 0 10.586 10.586Z" />
+          </svg>
+        </template>
+        <template x-if="$store.theme.scheme !== 'dark'">
+          <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M10 2a1 1 0 0 1 1 1v1a1 1 0 1 1-2 0V3a1 1 0 0 1 1-1Zm4 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0Zm1-4a1 1 0 0 1 .707.293l.707.707a1 1 0 0 1-1.414 1.414L14.293 7.707a1 1 0 0 1 0-1.414L15 5.293A1 1 0 0 1 15 6ZM4.293 5.293a1 1 0 0 1 1.414 0L6.414 6a1 1 0 0 1-1.414 1.414L4.293 6.707A1 1 0 0 1 4.293 5.293ZM17 10a1 1 0 0 1 1-1h1a1 1 0 1 1 0 2h-1a1 1 0 0 1-1-1Zm-7 7a1 1 0 0 1 1 1v1a1 1 0 1 1-2 0v-1a1 1 0 0 1 1-1ZM2 9a1 1 0 0 1 1-1H4a1 1 0 1 1 0 2H3a1 1 0 0 1-1-1Zm1.293 6.707a1 1 0 0 1 0-1.414L4.707 13.293A1 1 0 1 1 6.121 14.707l-1.414 1.414a1 1 0 0 1-1.414 0Zm12.414-1.414a1 1 0 0 1 1.414 1.414L15.414 16l-.707-.707a1 1 0 0 1 1.414-1.414Z" clip-rule="evenodd" />
+          </svg>
+        </template>
+      </button>
+      <div class="relative" x-data="{ menu: false }">
+        <button type="button" class="btn-ghost" @click="menu = !menu" :aria-expanded="menu.toString()" aria-haspopup="true">
+          <span class="sr-only">{% trans "Open user menu" %}</span>
+          <div class="flex items-center gap-2">
+          <img src="{% static 'img/avatar-placeholder.svg' %}" alt="" class="h-8 w-8 rounded-full object-cover">
+            <span class="text-sm font-semibold text-slate-700 dark:text-slate-200">{{ request.user.get_full_name|default:request.user.username }}</span>
+          </div>
+        </button>
+        <div x-cloak x-show="menu" @click.away="menu = false" class="absolute end-0 z-30 mt-2 w-48 rounded-xl border border-slate-200 bg-white p-2 shadow-lg dark:border-slate-700 dark:bg-slate-900" role="menu">
+          <a href="{% url 'ui:profile-settings' %}" class="block rounded-lg px-3 py-2 text-sm text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800" role="menuitem">{% trans "Profile" %}</a>
+          <a href="{% url 'ui:dashboard' %}" class="block rounded-lg px-3 py-2 text-sm text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800" role="menuitem">{% trans "Dashboard" %}</a>
+          <form action="{% url 'admin:logout' %}" method="post">{% csrf_token %}
+            <button type="submit" class="w-full rounded-lg px-3 py-2 text-left text-sm text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-500/10" role="menuitem">{% trans "Sign out" %}</button>
+          </form>
+        </div>
+      </div>
+    </nav>
+  </div>
+  <div id="mobile-sidebar" x-cloak x-show="open" class="border-t border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 lg:hidden">
+    {% include "_components/sidebar.html" with mobile=True %}
+  </div>
+</header>

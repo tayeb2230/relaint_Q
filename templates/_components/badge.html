@@ -1,0 +1,8 @@
+{% with variant=variant|default:"info" %}
+<span class="badge badge-{{ variant }} {{ classes }}">
+  {% if icon %}
+    <i data-lucide="{{ icon }}" class="me-1 inline-block h-3.5 w-3.5"></i>
+  {% endif %}
+  {{ label }}
+</span>
+{% endwith %}

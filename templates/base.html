@@ -1,0 +1,49 @@
+{% load static i18n %}
+<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE }}" dir="{% if LANGUAGE_CODE == 'ar' %}rtl{% else %}ltr{% endif %}" class="h-full" x-data x-bind:data-theme="$store.theme.scheme">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title>{% block title %}Reliant Steel{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/dist.css' %}">
+    <link rel="icon" type="image/svg+xml" href="{% static 'img/favicon.svg' %}">
+    {% block head_extra %}{% endblock %}
+  </head>
+  <body class="min-h-full bg-slate-50 text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100">
+    <a href="#main-content" class="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:mt-4 ms-4 inline-flex items-center rounded-md bg-brand-primary px-3 py-2 text-sm font-semibold text-white shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-white">
+      {% trans "Skip to main content" %}
+    </a>
+
+    {% block layout %}{% endblock %}
+
+    {% block modals %}{% endblock %}
+
+    <div x-data x-cloak x-show="$store.toasts.items.length" class="pointer-events-none fixed inset-x-0 bottom-4 mx-auto flex w-full max-w-md flex-col gap-2 px-4">
+      {% include "_components/toast.html" %}
+    </div>
+
+    <script src="https://unpkg.com/htmx.org@1.9.10" defer></script>
+    <script src="https://unpkg.com/alpinejs@3.13.7/dist/cdn.min.js" defer></script>
+    <script src="https://unpkg.com/lucide@0.368.0/dist/umd/lucide.min.js" defer></script>
+    <script src="{% static 'js/theme.js' %}" defer></script>
+    <script src="{% static 'js/alpine-stores.js' %}" defer></script>
+    <script src="{% static 'js/htmx-setup.js' %}" defer></script>
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        if (window.lucide) {
+          window.lucide.createIcons();
+        }
+      });
+      document.body.addEventListener("htmx:afterSwap", () => {
+        if (window.lucide) {
+          window.lucide.createIcons();
+        }
+      });
+    </script>
+    {% block scripts %}{% endblock %}
+  </body>
+</html>

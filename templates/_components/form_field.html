@@ -1,0 +1,21 @@
+{% load i18n %}
+<div class="flex flex-col gap-1 {{ wrapper_classes }}">
+  {% if label %}
+    <label for="{{ id }}" class="label {% if required %}after:ms-1 after:text-rose-500 after:content-['*']{% endif %}">{{ label }}</label>
+  {% endif %}
+  {% if field is not None %}
+    {{ field }}
+  {% else %}
+    <input id="{{ id }}" name="{{ name }}" type="{{ input_type|default:'text' }}" class="input {% if errors %}input-invalid{% endif %} {{ input_classes }}" placeholder="{{ placeholder }}" {% if required %}required{% endif %} value="{{ value }}">
+  {% endif %}
+  {% if help_text %}
+    <p id="{{ id }}-help" class="text-xs text-slate-500 dark:text-slate-400">{{ help_text }}</p>
+  {% endif %}
+  {% if errors %}
+    <ul class="text-xs text-rose-600 dark:text-rose-400">
+      {% for error in errors %}
+        <li>{{ error }}</li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+</div>

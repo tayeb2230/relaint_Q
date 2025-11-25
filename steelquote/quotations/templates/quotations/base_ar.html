@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8" />
+    <title>عرض الأسعار</title>
+    <style>
+        body { font-family: "Noto Kufi Arabic", "Amiri", sans-serif; font-size: 12px; direction: rtl; text-align: right; }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 15px; }
+        th, td { border: 1px solid #ccc; padding: 6px; }
+        th { background: #efefef; }
+        header { text-align: center; margin-bottom: 20px; }
+        .section-title { font-weight: bold; margin-top: 20px; }
+    </style>
+</head>
+<body>
+<header>
+    <h1>{{ company.company_name }}</h1>
+    <p>الرقم الضريبي: {{ company.trn }}</p>
+    <p>{{ company.bank_details }}</p>
+</header>
+<section>
+    <h2>عرض الأسعار</h2>
+    <p><strong>المشروع:</strong> {{ project.name }} ({{ project.code }})</p>
+    <p><strong>العميل:</strong> {{ project.client.name }}</p>
+    <p><strong>التاريخ:</strong> {{ quote.created_at|date:"Y-m-d" }}</p>
+    <p><strong>صالح حتى:</strong> {{ valid_until }}</p>
+</section>
+<section>
+    <div class="section-title">التفاصيل</div>
+    <table>
+        <thead>
+            <tr>
+                <th>البند</th>
+                <th>الوصف</th>
+                <th>الكمية</th>
+                <th>الوحدة</th>
+                <th>التكلفة (درهم)</th>
+                <th>الإجمالي (درهم)</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for item in items %}
+            <tr>
+                <td>{{ item.category }}</td>
+                <td>{{ item.description }}</td>
+                <td>{{ item.quantity }}</td>
+                <td>{{ item.unit }}</td>
+                <td>{{ item.unit_cost }}</td>
+                <td>{{ item.total_cost }}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</section>
+<section>
+    <div class="section-title">الإجماليات</div>
+    <table>
+        <tbody>
+            <tr><th>التكلفة المباشرة</th><td>{{ estimate.direct_cost }} درهم</td></tr>
+            <tr><th>الاحتياط</th><td>{{ estimate.contingency }} درهم</td></tr>
+            <tr><th>المصاريف العامة</th><td>{{ estimate.overheads }} درهم</td></tr>
+            <tr><th>هامش الربح</th><td>{{ estimate.sell_price|floatformat:2 }} درهم</td></tr>
+            <tr><th>ضريبة القيمة المضافة 5%</th><td>{{ estimate.vat_5pct }} درهم</td></tr>
+            <tr><th>الإجمالي الكلي</th><td>{{ estimate.grand_total }} درهم</td></tr>
+        </tbody>
+    </table>
+</section>
+<section>
+    <div class="section-title">يشمل</div>
+    <ul>
+        <li>تصنيع وتوريد الفولاذ الإنشائي.</li>
+        <li>إعداد السطح والطلاء حسب المواصفات.</li>
+        <li>التركيب والشد مع فريق مؤهل.</li>
+    </ul>
+</section>
+<section>
+    <div class="section-title">لا يشمل</div>
+    <ul>
+        <li>الأعمال المدنية أو الأساسات.</li>
+        <li>التصاريح أو الموافقات الرسمية.</li>
+        <li>الخدمات المؤقتة في الموقع.</li>
+    </ul>
+</section>
+<section>
+    <div class="section-title">الدفع والتسليم</div>
+    <p>شروط الدفع: {{ project.client.payment_terms|default:"30 يوماً" }}</p>
+    <p>التسليم: FCA دبي ما لم يتم الاتفاق خلاف ذلك.</p>
+</section>
+</body>
+</html>

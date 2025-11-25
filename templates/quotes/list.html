@@ -1,0 +1,56 @@
+{% extends "_layouts/app.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Quotes" %}{% endblock %}
+
+{% block breadcrumbs %}
+  {% include "_components/breadcrumbs.html" with crumbs=breadcrumbs_items %}
+{% endblock %}
+
+{% block toolbar %}
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-semibold text-slate-900 dark:text-slate-100">{% trans "Quotes" %}</h1>
+      <p class="text-sm text-slate-500 dark:text-slate-400">{% trans "Track quotation revisions, approvals, and delivery status." %}</p>
+    </div>
+    <a href="{{ create_url }}" class="btn btn-primary inline-flex items-center gap-2" title="{% trans 'Go to Projects to create a quote from an estimate' %}">
+      <i data-lucide="file-plus-2" class="h-4 w-4"></i>
+      {% trans "Draft quote" %}
+    </a>
+  </div>
+{% endblock %}
+
+{% block content %}
+  <section class="card" data-loading-indicator>
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div class="relative w-full sm:w-72">
+        <label for="quote-search" class="sr-only">{% trans "Search quotes" %}</label>
+        <input id="quote-search"
+               type="search"
+               class="input ps-10"
+               placeholder="{% trans 'Search by project or client' %}"
+               hx-get="{% url 'ui:quotes-table' %}"
+               hx-target="#quotes-table"
+               hx-trigger="keyup changed delay:400ms">
+        <span class="pointer-events-none absolute inset-y-0 start-0 flex items-center ps-3 text-slate-400">
+          <i data-lucide="search" class="h-4 w-4"></i>
+        </span>
+      </div>
+      <div class="flex items-center gap-2">
+        <select class="input" name="status" hx-get="{% url 'ui:quotes-table' %}" hx-target="#quotes-table" hx-trigger="change">
+          <option value="">{% trans "All statuses" %}</option>
+          {% for value,label in statuses %}
+            <option value="{{ value }}">{{ label }}</option>
+          {% endfor %}
+        </select>
+        <label class="inline-flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300">
+          <input type="checkbox" name="hide_sent" class="rounded border-slate-300 text-brand-primary focus:ring-brand-primary dark:border-slate-600 dark:bg-slate-900" hx-get="{% url 'ui:quotes-table' %}" hx-target="#quotes-table" hx-trigger="change">
+          {% trans "Hide sent" %}
+        </label>
+      </div>
+    </div>
+    <div class="mt-4" id="quotes-table" hx-get="{% url 'ui:quotes-table' %}" hx-trigger="load" hx-target="#quotes-table" hx-swap="outerHTML">
+      {% include "_components/loading_skeleton.html" with rows=6 %}
+    </div>
+  </section>
+{% endblock %}

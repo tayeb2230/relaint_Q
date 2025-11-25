@@ -1,0 +1,61 @@
+{% load i18n %}
+<div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900" data-loading-indicator>
+  <table class="table" id="{{ table_id|default:'datatable' }}">
+    {% if headers %}
+    <thead>
+      <tr>
+        {% for header in headers %}
+          <th scope="col"
+              {% if header.sort %}
+                hx-get="{{ header.sort_url }}"
+                hx-target="#{{ table_id|default:'datatable' }}-body"
+                hx-swap="outerHTML"
+                class="cursor-pointer select-none"
+              {% endif %}>
+            <span class="inline-flex items-center gap-1">
+              {{ header.label }}
+              {% if header.is_active %}
+                <i data-lucide="{{ header.direction|default:'arrow-up' }}" class="h-3.5 w-3.5"></i>
+              {% endif %}
+            </span>
+          </th>
+        {% endfor %}
+      </tr>
+    </thead>
+    {% endif %}
+    <tbody id="{{ table_id|default:'datatable' }}-body" class="divide-y divide-slate-200 dark:divide-slate-800">
+      {% if rows %}
+        {% for row in rows %}
+          <tr class="hover:bg-slate-50 focus-within:bg-slate-50 dark:hover:bg-slate-800 dark:focus-within:bg-slate-800">
+            {% for cell in row %}
+              <td>{{ cell|safe }}</td>
+            {% endfor %}
+          </tr>
+        {% endfor %}
+      {% else %}
+        <tr>
+          <td colspan="{{ headers|length }}" class="px-4 py-10 text-center text-sm text-slate-500 dark:text-slate-400">
+            {% include "_components/empty_state.html" with title=empty_title description=empty_description icon='inbox' %}
+          </td>
+        </tr>
+      {% endif %}
+    </tbody>
+  </table>
+  {% if pagination %}
+    <div class="flex items-center justify-between border-t border-slate-200 bg-slate-50 px-4 py-3 text-sm dark:border-slate-800 dark:bg-slate-900">
+      <p class="text-slate-500 dark:text-slate-400">{{ pagination.summary }}</p>
+      <nav class="inline-flex items-center gap-2" aria-label="{% trans 'Pagination' %}">
+        {% if pagination.prev %}
+          <a hx-get="{{ pagination.prev.url }}" hx-target="#{{ table_id|default:'datatable' }}" hx-swap="outerHTML" class="btn btn-ghost btn-sm">
+            {% trans "Previous" %}
+          </a>
+        {% endif %}
+        {% if pagination.next %}
+          <a hx-get="{{ pagination.next.url }}" hx-target="#{{ table_id|default:'datatable' }}" hx-swap="outerHTML" class="btn btn-ghost btn-sm">
+            {% trans "Next" %}
+          </a>
+        {% endif %}
+      </nav>
+    </div>
+  {% endif %}
+</div>

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <title>Quotation</title>
+    <style>
+        body { font-family: "Noto Sans", Arial, sans-serif; font-size: 12px; color: #222; }
+        header { text-align: center; margin-bottom: 20px; }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 15px; }
+        th, td { border: 1px solid #ccc; padding: 6px; }
+        th { background: #efefef; }
+        .section-title { font-weight: bold; margin-top: 20px; text-transform: uppercase; }
+    </style>
+</head>
+<body>
+<header>
+    <h1>{{ company.company_name }}</h1>
+    <p>TRN: {{ company.trn }}</p>
+    <p>{{ company.bank_details }}</p>
+</header>
+<section>
+    <h2>Quotation</h2>
+    <p><strong>Project:</strong> {{ project.name }} ({{ project.code }})</p>
+    <p><strong>Client:</strong> {{ project.client.name }}</p>
+    <p><strong>Date:</strong> {{ quote.created_at|date:"Y-m-d" }}</p>
+    <p><strong>Valid Until:</strong> {{ valid_until }}</p>
+</section>
+<section>
+    <div class="section-title">Breakdown</div>
+    <table>
+        <thead>
+            <tr>
+                <th>Category</th>
+                <th>Description</th>
+                <th>Quantity</th>
+                <th>Unit</th>
+                <th>Unit Cost (AED)</th>
+                <th>Total (AED)</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for item in items %}
+            <tr>
+                <td>{{ item.category }}</td>
+                <td>{{ item.description }}</td>
+                <td>{{ item.quantity }}</td>
+                <td>{{ item.unit }}</td>
+                <td>{{ item.unit_cost }}</td>
+                <td>{{ item.total_cost }}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</section>
+<section>
+    <div class="section-title">Totals</div>
+    <table>
+        <tbody>
+            <tr><th>Direct Cost</th><td>{{ estimate.direct_cost }} AED</td></tr>
+            <tr><th>Contingency</th><td>{{ estimate.contingency }} AED</td></tr>
+            <tr><th>Overheads</th><td>{{ estimate.overheads }} AED</td></tr>
+            <tr><th>Margin</th><td>{{ estimate.sell_price|floatformat:2 }} AED</td></tr>
+            <tr><th>VAT 5%</th><td>{{ estimate.vat_5pct }} AED</td></tr>
+            <tr><th>Grand Total</th><td>{{ estimate.grand_total }} AED</td></tr>
+        </tbody>
+    </table>
+</section>
+<section>
+    <div class="section-title">Inclusions</div>
+    <ul>
+        <li>Fabrication and supply of structural steel.</li>
+        <li>Surface preparation and coating as specified.</li>
+        <li>Erection and alignment including standard bolting.</li>
+    </ul>
+</section>
+<section>
+    <div class="section-title">Exclusions</div>
+    <ul>
+        <li>Civil works, foundations, or enabling works.</li>
+        <li>Permits, approvals, or third-party certifications.</li>
+        <li>Utilities, power, or water at site.</li>
+    </ul>
+</section>
+<section>
+    <div class="section-title">Payment & Delivery</div>
+    <p>Payment terms: {{ project.client.payment_terms|default:"30 days" }}</p>
+    <p>Delivery: FCA Dubai, unless otherwise agreed.</p>
+</section>
+</body>
+</html>

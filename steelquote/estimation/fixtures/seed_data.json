@@ -1,0 +1,485 @@
+[
+  {
+    "model": "accounts.businessunit",
+    "pk": 1,
+    "fields": {
+      "name": "Dubai Steel",
+      "code": "DS-01",
+      "created_at": "2024-01-01T08:00:00Z",
+      "updated_at": "2024-01-01T08:00:00Z",
+      "created_by": null,
+      "updated_by": null
+    }
+  },
+  {
+    "model": "accounts.role",
+    "pk": 1,
+    "fields": {
+      "name": "Admin",
+      "code": "admin",
+      "created_at": "2024-01-01T08:00:00Z",
+      "updated_at": "2024-01-01T08:00:00Z",
+      "created_by": null,
+      "updated_by": null
+    }
+  },
+  {
+    "model": "accounts.role",
+    "pk": 2,
+    "fields": {
+      "name": "Estimator",
+      "code": "estimator",
+      "created_at": "2024-01-01T08:00:00Z",
+      "updated_at": "2024-01-01T08:00:00Z",
+      "created_by": null,
+      "updated_by": null
+    }
+  },
+  {
+    "model": "accounts.role",
+    "pk": 3,
+    "fields": {
+      "name": "Sales",
+      "code": "sales",
+      "created_at": "2024-01-01T08:00:00Z",
+      "updated_at": "2024-01-01T08:00:00Z",
+      "created_by": null,
+      "updated_by": null
+    }
+  },
+  {
+    "model": "accounts.role",
+    "pk": 4,
+    "fields": {
+      "name": "Engineering",
+      "code": "engineering",
+      "created_at": "2024-01-01T08:00:00Z",
+      "updated_at": "2024-01-01T08:00:00Z",
+      "created_by": null,
+      "updated_by": null
+    }
+  },
+  {
+    "model": "accounts.role",
+    "pk": 5,
+    "fields": {
+      "name": "Finance",
+      "code": "finance",
+      "created_at": "2024-01-01T08:00:00Z",
+      "updated_at": "2024-01-01T08:00:00Z",
+      "created_by": null,
+      "updated_by": null
+    }
+  },
+  {
+    "model": "clients.client",
+    "pk": 1,
+    "fields": {
+      "name": "Emirates Logistics",
+      "code": "EML-100",
+      "sector": "contractor",
+      "website": "https://example.com",
+      "vat_number": "100200300400",
+      "billing_address": "Dubai Investment Park",
+      "shipping_address": "Jebel Ali",
+      "payment_terms": "30 days",
+      "created_at": "2024-01-02T08:00:00Z",
+      "updated_at": "2024-01-02T08:00:00Z",
+      "created_by": null,
+      "updated_by": null
+    }
+  },
+  {
+    "model": "clients.contact",
+    "pk": 1,
+    "fields": {
+      "client": 1,
+      "first_name": "Omar",
+      "last_name": "Khan",
+      "email": "omar.khan@example.com",
+      "phone": "+97150000001",
+      "role": "Project Manager",
+      "is_primary": true,
+      "created_at": "2024-01-02T08:00:00Z",
+      "updated_at": "2024-01-02T08:00:00Z",
+      "created_by": null,
+      "updated_by": null
+    }
+  },
+  {
+    "model": "rfq.project",
+    "pk": 1,
+    "fields": {
+      "code": "PRJ-500",
+      "name": "Warehouse Extension",
+      "client": 1,
+      "site_location": "Jebel Ali Free Zone",
+      "sector": "warehouse",
+      "status": "estimating",
+      "currency": "AED",
+      "business_unit": 1,
+      "created_at": "2024-01-05T08:00:00Z",
+      "updated_at": "2024-01-05T08:00:00Z",
+      "created_by": null,
+      "updated_by": null
+    }
+  },
+  {
+    "model": "rfq.rfq",
+    "pk": 1,
+    "fields": {
+      "project": 1,
+      "received_at": "2024-01-06",
+      "due_date": "2024-01-20",
+      "source": "email",
+      "notes": "Urgent turnaround",
+      "status": "ready",
+      "summary": "500T warehouse with mezzanine",
+      "checklist": {"items": ["Confirm fireproofing", "Verify crane access"]},
+      "created_at": "2024-01-06T08:00:00Z",
+      "updated_at": "2024-01-07T08:00:00Z",
+      "created_by": null,
+      "updated_by": null
+    }
+  },
+  {
+    "model": "rfq.boqitem",
+    "pk": 1,
+    "fields": {
+      "rfq": 1,
+      "code": "B001",
+      "description": "Primary portal frames",
+      "quantity": "50.00",
+      "unit": "ton",
+      "weight_kg": "300000.00",
+      "surface_area_m2": "15000.00",
+      "grade": "S275",
+      "finish": "blast_prime",
+      "connection_count": 800,
+      "created_at": "2024-01-06T08:00:00Z",
+      "updated_at": "2024-01-07T08:00:00Z",
+      "created_by": null,
+      "updated_by": null
+    }
+  },
+  {
+    "model": "rfq.boqitem",
+    "pk": 2,
+    "fields": {
+      "rfq": 1,
+      "code": "B002",
+      "description": "Secondary purlins",
+      "quantity": "20.00",
+      "unit": "ton",
+      "weight_kg": "100000.00",
+      "surface_area_m2": "6000.00",
+      "grade": "S275",
+      "finish": "galvanized",
+      "connection_count": 400,
+      "created_at": "2024-01-06T08:00:00Z",
+      "updated_at": "2024-01-07T08:00:00Z",
+      "created_by": null,
+      "updated_by": null
+    }
+  },
+  {
+    "model": "estimation.rateschedule",
+    "pk": 1,
+    "fields": {
+      "labor_shop_rate": "45.00",
+      "labor_site_rate": "55.00",
+      "crane_class_rate_per_hour": "350.00",
+      "truck_rate_per_km": "6.50",
+      "updated_at_external": "2023-12-15T00:00:00Z",
+      "created_at": "2024-01-04T08:00:00Z",
+      "updated_at": "2024-01-04T08:00:00Z",
+      "created_by": null,
+      "updated_by": null
+    }
+  },
+  {
+    "model": "estimation.rule",
+    "pk": 1,
+    "fields": {
+      "key": "material.waste_pct",
+      "value": 0.03,
+      "effective_date": "2024-01-01",
+      "notes": "Standard waste",
+      "created_at": "2024-01-01T08:00:00Z",
+      "updated_at": "2024-01-01T08:00:00Z",
+      "created_by": null,
+      "updated_by": null
+    }
+  },
+  {
+    "model": "estimation.rule",
+    "pk": 2,
+    "fields": {
+      "key": "fabrication.base_hours_per_ton",
+      "value": {"warehouse": 12, "default": 12},
+      "effective_date": "2024-01-01",
+      "notes": "Baseline fabrication",
+      "created_at": "2024-01-01T08:00:00Z",
+      "updated_at": "2024-01-01T08:00:00Z",
+      "created_by": null,
+      "updated_by": null
+    }
+  },
+  {
+    "model": "estimation.rule",
+    "pk": 3,
+    "fields": {
+      "key": "surface.finish_rates",
+      "value": {"blast_prime": 18.5, "galvanized": 35, "default": 20},
+      "effective_date": "2024-01-01",
+      "notes": "Surface rates",
+      "created_at": "2024-01-01T08:00:00Z",
+      "updated_at": "2024-01-01T08:00:00Z",
+      "created_by": null,
+      "updated_by": null
+    }
+  },
+  {
+    "model": "estimation.rule",
+    "pk": 4,
+    "fields": {
+      "key": "connections.shop_hours_per_connection",
+      "value": 0.3,
+      "effective_date": "2024-01-01",
+      "notes": "Connection labor",
+      "created_at": "2024-01-01T08:00:00Z",
+      "updated_at": "2024-01-01T08:00:00Z",
+      "created_by": null,
+      "updated_by": null
+    }
+  },
+  {
+    "model": "estimation.rule",
+    "pk": 5,
+    "fields": {
+      "key": "connections.bolt_cost",
+      "value": 12.5,
+      "effective_date": "2024-01-01",
+      "notes": "Bolts and consumables",
+      "created_at": "2024-01-01T08:00:00Z",
+      "updated_at": "2024-01-01T08:00:00Z",
+      "created_by": null,
+      "updated_by": null
+    }
+  },
+  {
+    "model": "estimation.rule",
+    "pk": 6,
+    "fields": {
+      "key": "erection.crew_hours_per_ton",
+      "value": 3.5,
+      "effective_date": "2024-01-01",
+      "notes": "Crew hours",
+      "created_at": "2024-01-01T08:00:00Z",
+      "updated_at": "2024-01-01T08:00:00Z",
+      "created_by": null,
+      "updated_by": null
+    }
+  },
+  {
+    "model": "estimation.rule",
+    "pk": 7,
+    "fields": {
+      "key": "erection.crane_hours_per_ton",
+      "value": 1.1,
+      "effective_date": "2024-01-01",
+      "notes": "Crane usage",
+      "created_at": "2024-01-01T08:00:00Z",
+      "updated_at": "2024-01-01T08:00:00Z",
+      "created_by": null,
+      "updated_by": null
+    }
+  },
+  {
+    "model": "estimation.rule",
+    "pk": 8,
+    "fields": {
+      "key": "erection.site_factor",
+      "value": 1.15,
+      "effective_date": "2024-01-01",
+      "notes": "Dubai summer conditions",
+      "created_at": "2024-01-01T08:00:00Z",
+      "updated_at": "2024-01-01T08:00:00Z",
+      "created_by": null,
+      "updated_by": null
+    }
+  },
+  {
+    "model": "estimation.rule",
+    "pk": 9,
+    "fields": {
+      "key": "logistics.tonnes_per_trip",
+      "value": 30,
+      "effective_date": "2024-01-01",
+      "notes": "Transport capacity",
+      "created_at": "2024-01-01T08:00:00Z",
+      "updated_at": "2024-01-01T08:00:00Z",
+      "created_by": null,
+      "updated_by": null
+    }
+  },
+  {
+    "model": "estimation.rule",
+    "pk": 10,
+    "fields": {
+      "key": "logistics.loading_cost",
+      "value": 250,
+      "effective_date": "2024-01-01",
+      "notes": "Load/unload",
+      "created_at": "2024-01-01T08:00:00Z",
+      "updated_at": "2024-01-01T08:00:00Z",
+      "created_by": null,
+      "updated_by": null
+    }
+  },
+  {
+    "model": "estimation.rule",
+    "pk": 11,
+    "fields": {
+      "key": "material.grade_price",
+      "value": {"S275": 3.8, "default": 4.0},
+      "effective_date": "2024-01-01",
+      "notes": "Material rates",
+      "created_at": "2024-01-01T08:00:00Z",
+      "updated_at": "2024-01-01T08:00:00Z",
+      "created_by": null,
+      "updated_by": null
+    }
+  },
+  {
+    "model": "estimation.unitcost",
+    "pk": 1,
+    "fields": {
+      "description": "S275 JR sections per ton",
+      "supplier": null,
+      "price": "3800.00",
+      "currency": "AED",
+      "validity_from": "2024-01-01",
+      "validity_to": "2024-03-31",
+      "created_at": "2024-01-03T08:00:00Z",
+      "updated_at": "2024-01-03T08:00:00Z",
+      "created_by": null,
+      "updated_by": null
+    }
+  },
+  {
+    "model": "estimation.estimate",
+    "pk": 1,
+    "fields": {
+      "project": 1,
+      "version": 1,
+      "status": "approved",
+      "prepared_by": null,
+      "approved_by": null,
+      "tonnage": "500.00",
+      "direct_cost": "4250000.00",
+      "contingency": "212500.00",
+      "overheads": "212500.00",
+      "margin_pct": "12.00",
+      "sell_price": "5500000.00",
+      "vat_5pct": "275000.00",
+      "grand_total": "5775000.00",
+      "notes": "Baseline estimate",
+      "created_at": "2024-01-08T08:00:00Z",
+      "updated_at": "2024-01-08T08:00:00Z",
+      "created_by": null,
+      "updated_by": null
+    }
+  },
+  {
+    "model": "estimation.estimateitem",
+    "pk": 1,
+    "fields": {
+      "estimate": 1,
+      "category": "material",
+      "description": "Structural steel",
+      "quantity": "500000.00",
+      "unit": "kg",
+      "unit_cost": "3.80",
+      "total_cost": "1900000.00",
+      "metadata": {"grade": "S275"},
+      "created_at": "2024-01-08T08:00:00Z",
+      "updated_at": "2024-01-08T08:00:00Z",
+      "created_by": null,
+      "updated_by": null
+    }
+  },
+  {
+    "model": "quotations.termstemplate",
+    "pk": 1,
+    "fields": {
+      "name": "Standard EN",
+      "language": "en",
+      "body_html": "<p>Payment within 30 days. Delivery FCA Dubai.</p>",
+      "created_at": "2024-01-10T08:00:00Z",
+      "updated_at": "2024-01-10T08:00:00Z",
+      "created_by": null,
+      "updated_by": null
+    }
+  },
+  {
+    "model": "quotations.termstemplate",
+    "pk": 2,
+    "fields": {
+      "name": "نموذج عربي",
+      "language": "ar",
+      "body_html": "<p>الدفع خلال 30 يومًا. التسليم FCA دبي.</p>",
+      "created_at": "2024-01-10T08:00:00Z",
+      "updated_at": "2024-01-10T08:00:00Z",
+      "created_by": null,
+      "updated_by": null
+    }
+  },
+  {
+    "model": "quotations.quote",
+    "pk": 1,
+    "fields": {
+      "estimate": 1,
+      "language": "en",
+      "margin_pct": "12.00",
+      "validity_days": 30,
+      "status": "draft",
+      "last_sent_at": null,
+      "prepared_by": null,
+      "approved_by": null,
+      "terms_template": 1,
+      "created_at": "2024-01-11T08:00:00Z",
+      "updated_at": "2024-01-11T08:00:00Z",
+      "created_by": null,
+      "updated_by": null
+    }
+  },
+  {
+    "model": "documents.document",
+    "pk": 1,
+    "fields": {
+      "title": "Warehouse Safety Notes",
+      "content": "Ensure hot work permits are secured and night shifts planned for Dubai summer heat.",
+      "embedding": null,
+      "metadata": {"tags": ["safety", "warehouse"]},
+      "created_at": "2024-01-05T08:00:00Z",
+      "updated_at": "2024-01-05T08:00:00Z",
+      "created_by": null,
+      "updated_by": null
+    }
+  },
+  {
+    "model": "analytics.winlossrecord",
+    "pk": 1,
+    "fields": {
+      "project": 1,
+      "status": "won",
+      "reason": "Competitive pricing",
+      "margin_pct": "11.50",
+      "created_at": "2024-02-01T08:00:00Z",
+      "updated_at": "2024-02-01T08:00:00Z",
+      "created_by": null,
+      "updated_by": null
+    }
+  }
+]

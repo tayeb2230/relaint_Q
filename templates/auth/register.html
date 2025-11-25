@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% load i18n static %}
+
+{% block title %}{% trans "Create account" %}{% endblock %}
+
+{% block layout %}
+<div class="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-12 dark:bg-slate-950">
+  <div class="w-full max-w-2xl rounded-3xl border border-slate-200 bg-white p-8 shadow-2xl dark:border-slate-800 dark:bg-slate-900">
+    <div class="mb-6 text-center">
+      <img src="{% static 'img/logo.png' %}" alt="Reliant Steel" class="mx-auto h-16 w-auto mb-4">
+      <h1 class="text-2xl font-semibold text-slate-900 dark:text-white">{% trans "Join Reliant Steel" %}</h1>
+      <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">{% trans "Set up your workspace to collaborate on estimations and quotations." %}</p>
+    </div>
+    {% if errors %}
+    <div class="mb-4 space-y-2">
+      {% for error in errors %}
+      <div class="rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800 dark:border-rose-500/20 dark:bg-rose-500/10 dark:text-rose-300">
+        {{ error }}
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+    <form method="post" class="grid gap-5 md:grid-cols-2">{% csrf_token %}
+      {% include "_components/form_field.html" with id="first_name" name="first_name" label=_("First name") value=first_name|default:"" %}
+      {% include "_components/form_field.html" with id="last_name" name="last_name" label=_("Last name") value=last_name|default:"" %}
+      {% include "_components/form_field.html" with id="username" name="username" label=_("Username") required=True value=username|default:"" wrapper_classes="md:col-span-2" %}
+      {% include "_components/form_field.html" with id="email" name="email" label=_("Work email") input_type="email" placeholder=_("you@company.com") required=True value=email|default:"" wrapper_classes="md:col-span-2" %}
+      {% include "_components/form_field.html" with id="password" name="password" label=_("Password") input_type="password" required=True help_text=_("At least 8 characters") %}
+      {% include "_components/form_field.html" with id="password2" name="password2" label=_("Confirm password") input_type="password" required=True %}
+      <div class="md:col-span-2 flex items-center gap-2 rounded-xl border border-slate-200 p-4 text-sm text-slate-600 dark:border-slate-700 dark:text-slate-300">
+        <input type="checkbox" name="terms" required class="rounded border-slate-300 text-brand-primary focus:ring-brand-primary dark:border-slate-600 dark:bg-slate-900">
+        <span>{% blocktrans %}I agree to the <a href="#" class="font-semibold text-brand-primary hover:text-blue-600 dark:text-sky-400">Terms of Service</a> and <a href="#" class="font-semibold text-brand-primary hover:text-blue-600 dark:text-sky-400">Privacy Policy</a>.{% endblocktrans %}</span>
+      </div>
+      <div class="md:col-span-2">
+        {% include "_components/button.html" with type="submit" label=_("Create account") variant="primary" classes="w-full justify-center" icon="sparkles" %}
+      </div>
+    </form>
+    <p class="mt-6 text-center text-sm text-slate-500 dark:text-slate-400">
+      {% blocktrans %}Already have an account? <a href="{{ login_url }}" class="font-semibold text-brand-primary hover:text-blue-600 dark:text-sky-400">Sign in</a>.{% endblocktrans %}
+    </p>
+  </div>
+</div>
+{% endblock %}

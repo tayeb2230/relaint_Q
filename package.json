@@ -1,0 +1,19 @@
+{
+  "name": "steelquote-ui",
+  "version": "1.0.0",
+  "description": "Frontend tooling for SteelQuote Django UI",
+  "private": true,
+  "scripts": {
+    "dev": "tailwindcss -i ./static/css/tailwind.css -o ./static/css/dist.css --watch",
+    "build": "tailwindcss -i ./static/css/tailwind.css -o ./static/css/dist.css --minify",
+    "lint": "echo \"No frontend lint configured\""
+  },
+  "devDependencies": {
+    "@tailwindcss/forms": "^0.5.7",
+    "@tailwindcss/typography": "^0.5.10",
+    "autoprefixer": "^10.4.16",
+    "postcss": "^8.4.33",
+    "postcss-import": "^16.1.0",
+    "tailwindcss": "^3.4.1"
+  }
+}
